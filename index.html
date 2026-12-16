@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LajuKerja: produktivitas, estimasi durasi, dan percepatan</title>
+<meta name="description" content="Kalkulator produktivitas tim, estimasi durasi, dan rencana percepatan untuk pekerjaan konstruksi gardu induk GIS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Blueprint (deal 3/3, seed construction-productivity-calculator-duration-f42a·1b88e2dd·2026-12-16·r0)
+ * nav: top bar with a sideways-scrolling tab row · signature: the path strip, every work path drawn against the target line · states: empty, error, full · blueprint: whiteprint
+ * axes: mid/geometric-sans/neutral · posture: drenched · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, first entry in this project's log so nothing to differ from; took the whiteprint sheet rather than the pictured cyanotype so the tool reads in daylight on site */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem;
+  --text-display: 1.44rem; --text-section: 1.2rem; --text-title: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --color-error: oklch(48% 0.19 27); --color-success: oklch(42% 0.12 150);
+  --container: 1440px; --gutter: 40px;
+  --z-sticky-nav: 300; --z-toast: 500;
+  --color-paper: oklch(97.5% 0.006 240); --color-paper-2: oklch(94.5% 0.012 245); --color-paper-3: oklch(90.5% 0.02 248);
+  --color-ink: oklch(33% 0.105 256); --color-ink-2: oklch(38% 0.095 256); --color-muted: oklch(45% 0.07 255);
+  --color-rule: oklch(33% 0.105 256 / 0.85); --color-rule-2: oklch(33% 0.105 256 / 0.3);
+  --color-grid: oklch(33% 0.105 256 / 0.07); --color-grid-2: oklch(33% 0.105 256 / 0.16);
+  --color-accent: oklch(33% 0.105 256); --color-accent-ink: oklch(97.5% 0.006 240); --color-focus: oklch(33% 0.105 256);
+  --font-display: "Chakra Petch", ui-sans-serif, sans-serif; --font-body: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 0; --rule-hair: 1px; --rule-heavy: 2px;
+  --tracking-display: -0.012em; --display-weight: 600; --tick: 14px;
+  --ctl: 36px; --bar: 56px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1, h2 { text-transform: uppercase; line-height: 1.02; }
+h1 { font-size: var(--text-lg); } h2 { font-size: var(--text-display); max-width: 30ch; } h3 { font-size: var(--text-title); line-height: 1.2; max-width: 40ch; }
+p { margin: 0; text-wrap: pretty; max-width: 70ch; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.num { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* shell */
+.bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-heavy) solid var(--color-rule); }
+.bar__in { display: flex; align-items: stretch; gap: var(--space-lg); min-height: var(--bar); }
+.bar__name { display: flex; align-items: center; flex: none; }
+.tabs { position: relative; display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; min-height: 44px; padding: 0 var(--space-md); background: none; border: 0; font-weight: 500; font-size: var(--text-sm); color: var(--color-muted); cursor: pointer; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.tab:hover { color: var(--color-ink); background: var(--color-paper-2); }
+.tab:active { background: var(--color-paper-3); }
+.tab[aria-selected="true"] { color: var(--color-ink); }
+.tabs__mark { position: absolute; left: 0; bottom: 0; height: 3px; width: 100px; background: var(--color-ink); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); pointer-events: none; }
+main { padding-block: var(--space-lg) var(--space-3xl); }
+.panel > * + * { margin-top: var(--space-lg); }
+.panel__head > * + * { margin-top: var(--space-xs); }
+.note { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ctl); padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font-weight: 500; font-size: var(--text-sm); white-space: nowrap; cursor: pointer; position: relative; transition: transform 100ms var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.btn::after { content: ""; position: absolute; inset: -4px 0; }
+.btn:hover { background: var(--color-paper-2); }
+.btn:active { transform: scale(0.97); background: var(--color-paper-3); }
+.btn:disabled { color: var(--color-muted); border-color: var(--color-rule-2); cursor: not-allowed; transform: none; background: transparent; }
+.btn--primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-ink-2); }
+.btn--primary:active { background: var(--color-ink-2); }
+.btn--quiet { border-color: transparent; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; padding: 0 var(--space-xs); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea { min-height: var(--ctl); width: 100%; padding: 0 var(--space-xs); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); background: var(--color-paper); transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+textarea { padding: var(--space-xs); min-height: 88px; resize: vertical; line-height: 1.45; }
+input:hover, select:hover, textarea:hover { border-color: var(--color-rule); }
+input[aria-invalid="true"] { border-color: var(--color-error); }
+input[type="number"] { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-ink); margin: 0; }
+
+/* title block: fields as cells of one keylined block */
+.block { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); overflow: hidden; }
+.cell { display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-xs) var(--space-sm) var(--space-sm); background: var(--color-paper); min-width: 0; box-shadow: 1px 0 0 var(--color-rule-2), 0 1px 0 var(--color-rule-2); }
+.cell--wide { grid-column: 1 / -1; }
+.cell label, .cell .lab { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.cell output, .cell .val { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; font-size: var(--text-lg); line-height: 1.2; }
+.cell .val--late { color: var(--color-error); }
+.cell .val--ok { color: var(--color-success); }
+.cell .sub { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* register table */
+.sheet { border: var(--rule-hair) solid var(--color-rule); overflow-x: auto; background: var(--color-paper); }
+table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+th, td { padding: var(--space-xs); text-align: left; vertical-align: middle; border-bottom: var(--rule-hair) solid var(--color-rule-2); }
+thead th { font-weight: 500; color: var(--color-muted); border-bottom: var(--rule-heavy) solid var(--color-rule); white-space: nowrap; vertical-align: bottom; }
+tbody tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; }
+td.out { font-family: var(--font-outlier); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; background: var(--color-paper-2); }
+td.late { color: var(--color-error); }
+.reg input { min-width: 76px; }
+.reg .w-name input { min-width: 190px; }
+.reg .w-path input { min-width: 120px; }
+.reg .w-unit input { min-width: 56px; }
+.plain td { vertical-align: top; }
+.plain td:first-child { white-space: nowrap; }
+.strong { font-weight: 500; }
+
+/* empty and message states */
+.empty { border: var(--rule-hair) solid var(--color-rule); padding: var(--space-xl) var(--space-lg); background: var(--color-paper-2); }
+.empty > * + * { margin-top: var(--space-sm); }
+.msg { border-left: var(--rule-heavy) solid var(--color-error); padding: var(--space-xs) var(--space-sm); color: var(--color-error); font-size: var(--text-sm); background: var(--color-paper-2); }
+
+/* signature: the path strip */
+.strip { border: var(--rule-hair) solid var(--color-rule); padding: var(--space-md); background-color: var(--color-paper);
+  background-image: linear-gradient(var(--color-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-grid) 1px, transparent 1px); background-size: 24px 24px; }
+.strip > * + * { margin-top: var(--space-md); }
+.lane__top { display: flex; justify-content: space-between; gap: var(--space-sm); align-items: baseline; flex-wrap: wrap; }
+.lane__track { position: relative; height: 40px; margin-top: var(--space-2xs); }
+.lane__segs { display: flex; height: 100%; }
+.seg { flex: none; min-width: 2px; border: var(--rule-hair) solid var(--color-rule); border-left-width: 0; background: var(--color-paper-2); overflow: hidden; padding: 0 var(--space-2xs); font-size: var(--text-xs); line-height: 38px; white-space: nowrap; text-overflow: ellipsis; }
+.seg:first-child { border-left-width: var(--rule-hair); }
+.lane--crit .seg { background: var(--color-paper-3); }
+.lane__target { position: absolute; top: -6px; bottom: -6px; width: var(--rule-heavy); background: var(--color-ink); }
+.lane__target::after { content: ""; position: absolute; top: 0; left: calc(var(--tick) / -2); width: var(--tick); height: var(--rule-hair); background: var(--color-ink); transform: rotate(45deg); }
+.is-late { color: var(--color-error); }
+.viewer { border: var(--rule-hair) solid var(--color-rule); overflow: auto; max-height: 70vh; background: var(--color-paper-2); }
+.viewer__in { position: relative; }
+.viewer canvas { display: block; }
+.viewer__ov { position: absolute; inset: 0; cursor: crosshair; touch-action: pan-x pan-y; }
+.thumbs { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.thumb { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); }
+.thumb img { display: block; width: 112px; height: 84px; object-fit: cover; }
+.thumb .btn { width: 100%; border-width: var(--rule-hair) 0 0; }
+.strip__key { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* working: formulas and plain-language lines */
+.work { border: var(--rule-hair) solid var(--color-rule); }
+.work > * { padding: var(--space-sm) var(--space-md); }
+.work > p { max-width: none; }
+.stack > * + * { margin-top: var(--space-lg); }
+.work > * + * { border-top: var(--rule-hair) solid var(--color-rule-2); }
+.eq { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-sm); overflow-x: auto; white-space: nowrap; max-width: none; }
+.easy { background: var(--color-paper-2); }
+.easy b { font-weight: 500; }
+pre { margin: 0; padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); overflow-x: auto; font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-xs); line-height: 1.5; tab-size: 4; }
+.out-text { border: var(--rule-hair) solid var(--color-rule); padding: var(--space-md); white-space: pre-wrap; background: var(--color-paper); max-width: 80ch; }
+.flags { margin: 0; padding-left: var(--space-lg); font-size: var(--text-sm); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+.two > * > * + * { margin-top: var(--space-md); }
+.toast { position: fixed; left: 50%; bottom: var(--space-lg); z-index: var(--z-toast); transform: translate(-50%, 200%); background: var(--color-ink); color: var(--color-accent-ink); padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); font-weight: 500; opacity: 0; transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out); pointer-events: none; }
+.toast.is-on { transform: translate(-50%, 0); opacity: 1; }
+
+@media (min-width: 64rem) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 60rem) { :root { --gutter: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --ctl: 40px; } .bar__in { flex-direction: column; gap: 0; } .bar__name { min-height: 44px; } .tab { padding: 0 var(--space-sm); } }
+@media (pointer: coarse) { .btn { min-height: 44px; } .tab { min-height: 48px; } }
+@media (prefers-contrast: more) { :root { --color-rule-2: oklch(33% 0.105 256 / 0.85); --color-muted: oklch(33% 0.105 256); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } .btn:active { transform: none; } }
+@media print { .bar, .btn, .toast { display: none !important; } .panel[hidden] { display: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="container bar__in">
+    <div class="bar__name"><h1>LajuKerja</h1></div>
+    <div class="tabs" role="tablist" aria-label="Bagian alat" id="tabs">
+      <button class="tab" role="tab" id="t-produktivitas" aria-controls="p-produktivitas" data-tab="produktivitas">Produktivitas</button>
+      <button class="tab" role="tab" id="t-gambar" aria-controls="p-gambar" data-tab="gambar">Volume dari gambar</button>
+      <button class="tab" role="tab" id="t-percepatan" aria-controls="p-percepatan" data-tab="percepatan">Percepatan</button>
+      <button class="tab" role="tab" id="t-risiko" aria-controls="p-risiko" data-tab="risiko">Risiko pelaksanaan</button>
+      <button class="tab" role="tab" id="t-ifc" aria-controls="p-ifc" data-tab="ifc">Volume dari IFC</button>
+      <button class="tab" role="tab" id="t-narasi" aria-controls="p-narasi" data-tab="narasi">Narasi jadwal</button>
+      <button class="tab" role="tab" id="t-studi" aria-controls="p-studi" data-tab="studi">Studi kasus</button>
+      <span class="tabs__mark" id="mark" aria-hidden="true"></span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- 1. PRODUKTIVITAS -->
+<section class="panel" role="tabpanel" id="p-produktivitas" aria-labelledby="t-produktivitas">
+  <div class="panel__head">
+    <h2>Produktivitas dan estimasi durasi</h2>
+    <p class="note">Isi volume, laju tim, dan jumlah tim. Durasi dan tanggal selesai dihitung langsung. Pekerjaan dalam satu jalur dikerjakan berurutan; jalur yang berbeda berjalan bersamaan.</p>
+  </div>
+
+  <div class="block" id="setup">
+    <div class="cell"><label for="s-start">Mulai hitung dari</label><input type="date" id="s-start"></div>
+    <div class="cell"><label for="s-target">Target selesai</label><input type="date" id="s-target"></div>
+    <div class="cell"><label for="s-dpw">Hari kerja per minggu</label><select id="s-dpw"><option value="5">5 (Senin sampai Jumat)</option><option value="6">6 (Senin sampai Sabtu)</option><option value="7">7 (tanpa libur)</option></select></div>
+    <div class="cell"><label for="s-hpd">Jam kerja normal per hari</label><input type="number" id="s-hpd" min="1" max="24" step="0.5" inputmode="decimal"></div>
+    <div class="cell"><label for="s-var">Variasi laju, plus minus (%)</label><input type="number" id="s-var" min="0" max="90" step="1" inputmode="decimal"></div>
+  </div>
+
+  <div class="block" id="summary" aria-live="polite">
+    <div class="cell"><span class="lab">Hari kerja tersedia sampai target</span><span class="val" id="o-avail">0</span><span class="sub">hari kerja</span></div>
+    <div class="cell"><span class="lab">Durasi jalur terpanjang</span><span class="val" id="o-dur">0</span><span class="sub" id="o-durname">hari kerja</span></div>
+    <div class="cell"><span class="lab">Perkiraan selesai</span><span class="val" id="o-finish">belum ada</span><span class="sub" id="o-range"></span></div>
+    <div class="cell"><span class="lab">Selisih terhadap target</span><span class="val" id="o-slack">0</span><span class="sub" id="o-slacknote">hari kerja</span></div>
+    <div class="cell"><span class="lab">Progres tertimbang</span><span class="val" id="o-prog">0</span><span class="sub" id="o-progbasis">persen</span></div>
+  </div>
+
+  <div class="empty" id="empty">
+    <h3>Belum ada pekerjaan di daftar</h3>
+    <p>Tanpa daftar pekerjaan, durasi dan percepatan tidak bisa dihitung. Tambah baris sendiri, impor CSV dari tab Volume dari IFC, atau muat baris contoh untuk melihat cara kerjanya. Angka contoh bukan data proyek.</p>
+    <div class="row"><button class="btn btn--primary" id="b-add0">Tambah pekerjaan</button><button class="btn" id="b-sample">Muat baris contoh</button></div>
+  </div>
+
+  <div id="full" class="stack" hidden>
+    <div class="strip" id="strip" aria-label="Strip jalur kerja terhadap garis target"></div>
+
+    <div class="sheet">
+      <table class="reg" id="reg">
+        <thead><tr>
+          <th scope="col">Jalur</th><th scope="col">Pekerjaan</th><th scope="col">Satuan</th>
+          <th scope="col" class="r">Volume total</th><th scope="col" class="r">Sudah selesai</th>
+          <th scope="col" class="r">Laju per tim per hari</th><th scope="col" class="r">Jumlah tim</th><th scope="col" class="r">Maks tim</th><th scope="col" class="r">Efisiensi (%)</th><th scope="col" class="r">Harga satuan</th>
+          <th scope="col" class="r">Bobot (%)</th><th scope="col" class="r">Sisa volume</th><th scope="col" class="r">Durasi (hari)</th><th scope="col" class="r">Selesai</th><th scope="col"><span class="visually-hidden">Aksi</span></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button class="btn btn--primary" id="b-add">Tambah pekerjaan</button>
+      <button class="btn" id="b-export">Simpan ke berkas JSON</button>
+      <label class="btn" for="f-json">Buka berkas JSON</label><input class="visually-hidden" type="file" id="f-json" accept="application/json,.json">
+      <button class="btn" id="b-restore" hidden>Kembalikan baris terhapus</button>
+      <button class="btn btn--quiet" id="b-clear">Kosongkan daftar</button>
+    </div>
+    <p class="msg" id="reg-msg" role="alert" hidden></p>
+
+    <div class="work" id="work1"></div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Ukur laju aktual dari lapangan</h3>
+      <div class="block">
+        <div class="cell"><label for="m-q">Volume terpasang</label><input type="number" id="m-q" min="0" step="any" inputmode="decimal"></div>
+        <div class="cell"><label for="m-n">Jumlah tim yang bekerja</label><input type="number" id="m-n" min="1" step="1" inputmode="numeric"></div>
+        <div class="cell"><label for="m-t">Lama pengamatan (hari kerja)</label><input type="number" id="m-t" min="0" step="0.5" inputmode="decimal"></div>
+        <div class="cell"><label for="m-w">Pekerja per tim</label><input type="number" id="m-w" min="1" step="1" inputmode="numeric"></div>
+        <div class="cell cell--wide"><label for="m-row">Pakai hasilnya untuk baris</label><select id="m-row"></select></div>
+      </div>
+      <div class="row"><button class="btn" id="b-apply-m">Pakai laju ini di daftar</button></div>
+    </div>
+    <div>
+      <h3>Hasil ukur</h3>
+      <div class="work" id="work-m"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 1b. VOLUME DARI GAMBAR -->
+<section class="panel" role="tabpanel" id="p-gambar" aria-labelledby="t-gambar" hidden>
+  <div class="panel__head">
+    <h2>Volume dari gambar kerja dan foto</h2>
+    <p class="note">Dua cara. Ukur sendiri di atas PDF: skala dibaca dari teks gambar, Anda ketuk titik-titiknya, volume dihitung. Atau baca otomatis dengan AI: gambar dan foto eksisting dikirim ke model, hasilnya draf volume dan persen selesai yang Anda periksa dulu sebelum masuk daftar.</p>
+  </div>
+  <div class="row">
+    <label class="btn btn--primary" for="f-pdf">Pilih PDF gambar kerja</label><input class="visually-hidden" type="file" id="f-pdf" accept="application/pdf,.pdf">
+    <label class="btn" for="f-foto">Tambah foto eksisting</label><input class="visually-hidden" type="file" id="f-foto" accept="image/*" multiple>
+    <span class="note" id="tk-status" role="status"></span>
+  </div>
+  <p class="msg" id="pdf-msg" role="alert" hidden></p>
+  <div class="thumbs" id="foto-list"></div>
+
+  <div class="empty" id="tk-empty">
+    <h3>Belum ada gambar kerja</h3>
+    <p>Pilih satu berkas PDF. Gambar tidak diunggah ke mana pun; ia dibuka di peramban Anda sendiri. PDF vektor hasil ekspor CAD memberi skala paling akurat. PDF hasil pindai tetap bisa diukur lewat mode kalibrasi.</p>
+  </div>
+
+  <div id="tk-full" class="stack" hidden>
+    <div class="block">
+      <div class="cell"><label for="tk-page">Halaman</label><select id="tk-page"></select></div>
+      <div class="cell"><label for="tk-zoom">Perbesaran</label><select id="tk-zoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></div>
+      <div class="cell"><label for="tk-scale">Skala gambar, 1 banding</label><input type="number" id="tk-scale" min="0.01" step="any" inputmode="decimal" value="100"><span class="sub" id="tk-scalenote"></span></div>
+      <div class="cell"><label for="tk-mode">Yang diukur</label><select id="tk-mode"><option value="panjang">Panjang (garis bersambung)</option><option value="luas">Luas (keliling tertutup)</option><option value="hitung">Jumlah (hitung titik)</option><option value="kalibrasi">Kalibrasi skala (dua titik)</option></select></div>
+      <div class="cell" id="tk-calcell" hidden><label for="tk-cal">Jarak sebenarnya dua titik itu (m)</label><input type="number" id="tk-cal" min="0" step="any" inputmode="decimal"></div>
+    </div>
+    <div class="row"><button class="btn" id="b-tk-back">Hapus titik terakhir</button><button class="btn" id="b-tk-reset">Ulangi ukuran</button><button class="btn" id="b-tk-cal" hidden>Pakai kalibrasi ini</button></div>
+    <div class="viewer" id="tk-viewer"><div class="viewer__in" id="tk-wrap"><canvas id="tk-pdf"></canvas><canvas class="viewer__ov" id="tk-ov" aria-label="Ketuk di atas gambar untuk menaruh titik ukur"></canvas></div></div>
+    <div class="block">
+      <div class="cell"><span class="lab">Hasil ukur di gambar</span><span class="val" id="tk-raw">0</span><span class="sub" id="tk-rawnote">ketuk gambar untuk mulai</span></div>
+      <div class="cell"><label for="tk-a" id="tk-alab">Lebar (m)</label><input type="number" id="tk-a" min="0" step="any" inputmode="decimal"></div>
+      <div class="cell"><label for="tk-b" id="tk-blab">Tinggi atau tebal (m)</label><input type="number" id="tk-b" min="0" step="any" inputmode="decimal"></div>
+      <div class="cell"><label for="tk-n">Jumlah tipikal</label><input type="number" id="tk-n" min="1" step="1" inputmode="numeric" value="1"></div>
+      <div class="cell"><span class="lab">Volume</span><span class="val" id="tk-vol">0</span><span class="sub" id="tk-volunit"></span></div>
+      <div class="cell"><label for="tk-pct">Sudah selesai di lapangan (%)</label><input type="number" id="tk-pct" min="0" max="100" step="1" inputmode="decimal" value="0"></div>
+      <div class="cell"><label for="tk-path">Jalur</label><input type="text" id="tk-path"></div>
+      <div class="cell"><label for="tk-name">Pekerjaan</label><input type="text" id="tk-name"></div>
+    </div>
+    <div class="row"><button class="btn btn--primary" id="b-tk-add">Tambah ke daftar pekerjaan</button></div>
+    <div class="work" id="tk-work"></div>
+  </div>
+
+  <h3>Baca otomatis dengan AI</h3>
+  <p class="note">Halaman PDF yang sedang tampil dan foto yang Anda tambahkan dikirim ke API Anthropic memakai kunci API Anda sendiri. Kunci tidak disimpan; ia hilang saat halaman ditutup. Jangan kirim gambar yang ditandai rahasia oleh pemilik proyek tanpa izin. Hasil AI adalah draf: angka dari gambar harus dicocokkan ke dimensi di gambar, dan persen selesai dari foto adalah taksiran visual, bukan opname.</p>
+  <div class="block">
+    <div class="cell"><label for="ai-key">Kunci API Anthropic</label><input type="password" id="ai-key" autocomplete="off" spellcheck="false"></div>
+    <div class="cell"><label for="ai-model">Model</label><input type="text" id="ai-model" value="claude-sonnet-5-5" spellcheck="false"></div>
+    <div class="cell cell--wide"><label for="ai-note">Petunjuk untuk AI (pekerjaan mana yang dihitung, elevasi, jumlah tipikal)</label><textarea id="ai-note"></textarea></div>
+  </div>
+  <div class="row"><button class="btn" id="b-ai">Baca gambar dan foto</button><span class="note" id="ai-status" role="status"></span></div>
+  <p class="msg" id="ai-msg" role="alert" hidden></p>
+  <div id="ai-full" class="stack" hidden>
+    <div class="sheet"><table class="plain">
+      <thead><tr><th scope="col">Pakai</th><th scope="col">Jalur</th><th scope="col">Pekerjaan</th><th scope="col" class="r">Volume</th><th scope="col">Satuan</th><th scope="col" class="r">Selesai (%)</th><th scope="col">Dasar hitungan menurut AI</th><th scope="col">Keyakinan</th></tr></thead>
+      <tbody id="ai-rows"></tbody>
+    </table></div>
+    <div class="row"><button class="btn btn--primary" id="b-ai-add">Masukkan baris terpilih ke daftar</button></div>
+  </div>
+</section>
+
+<!-- 2. PERCEPATAN -->
+<section class="panel" role="tabpanel" id="p-percepatan" aria-labelledby="t-percepatan" hidden>
+  <div class="panel__head">
+    <h2>Rencana percepatan</h2>
+    <p class="note">Empat skenario dihitung dari daftar pekerjaan. Tambahan tim diberikan ke pekerjaan di jalur yang terlambat, satu per satu, ke pekerjaan yang memangkas hari paling banyak, sampai target tercapai atau batas maksimum tim habis.</p>
+  </div>
+  <div class="block">
+    <div class="cell"><label for="s-ot">Jam lembur per hari</label><input type="number" id="s-ot" min="0" max="8" step="0.5" inputmode="decimal"></div>
+    <div class="cell"><label for="s-ote">Efisiensi jam lembur (%)</label><input type="number" id="s-ote" min="0" max="100" step="1" inputmode="decimal"></div>
+    <div class="cell"><span class="lab">Faktor hari lembur</span><span class="val" id="o-f">1,00</span><span class="sub">kali output hari normal</span></div>
+  </div>
+  <div class="empty" id="acc-empty"><h3>Daftar pekerjaan masih kosong</h3><p>Skenario percepatan dihitung dari daftar di tab Produktivitas. Isi daftar itu lebih dulu.</p><div class="row"><button class="btn btn--primary" data-go="produktivitas">Buka tab Produktivitas</button></div></div>
+  <div id="acc-full" class="stack" hidden>
+    <div class="sheet"><table>
+      <thead><tr><th scope="col">Skenario</th><th scope="col" class="r">Jalur terpanjang (hari)</th><th scope="col" class="r">Perkiraan selesai</th><th scope="col" class="r">Selisih target (hari)</th><th scope="col" class="r">Tim-hari</th><th scope="col" class="r">Jam lembur tim</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr></thead>
+      <tbody id="scn"></tbody>
+    </table></div>
+    <div class="row"><button class="btn" id="b-undo" disabled>Batalkan penerapan terakhir</button></div>
+    <h3>Rincian per pekerjaan untuk skenario tambah tim dan lembur</h3>
+    <div class="sheet"><table>
+      <thead><tr><th scope="col">Jalur</th><th scope="col">Pekerjaan</th><th scope="col" class="r">Tim sekarang</th><th scope="col" class="r">Tim saran</th><th scope="col" class="r">Durasi sekarang</th><th scope="col" class="r">Durasi baru</th><th scope="col" class="r">Laju minimum per tim per hari</th></tr></thead>
+      <tbody id="det"></tbody>
+    </table></div>
+    <div class="work" id="work2"></div>
+  </div>
+</section>
+
+<!-- 3. RISIKO -->
+<section class="panel" role="tabpanel" id="p-risiko" aria-labelledby="t-risiko" hidden>
+  <div class="panel__head">
+    <h2>Pertanyaan risiko pelaksanaan</h2>
+    <p class="note">Daftar pertanyaan untuk rapat koordinasi, diurutkan dari yang paling mahal bila baru ketahuan belakangan. Ini daftar pertanyaan, bukan tinjauan desain: tiap butir tetap harus dicek ke gambar, spesifikasi, dan kondisi lapangan oleh orang yang berwenang.</p>
+  </div>
+  <div class="sheet"><table class="plain">
+    <thead><tr><th scope="col">Dijawab</th><th scope="col">Isu</th><th scope="col">Yang terdampak</th><th scope="col">Akibat bila terlewat</th><th scope="col">Pertanyaan dan penerimanya</th></tr></thead>
+    <tbody id="risk"></tbody>
+  </table></div>
+  <h3>Tiga hal untuk tinjauan tingkat gambar kerja</h3>
+  <div class="work" id="risk3"></div>
+</section>
+
+<!-- 4. IFC -->
+<section class="panel" role="tabpanel" id="p-ifc" aria-labelledby="t-ifc" hidden>
+  <div class="panel__head">
+    <h2>Volume dari model IFC</h2>
+    <p class="note">Skrip Python ini membaca model IFC, menjumlahkan kuantitas per lantai dan jenis elemen, lalu menulis CSV yang bisa langsung diimpor ke daftar pekerjaan. Kuantitas dari model hanya sebaik disiplin pemodelannya, jadi cocokkan dengan gambar sebelum dipakai.</p>
+  </div>
+  <div class="row"><button class="btn btn--primary" id="b-copy-ifc">Salin skrip</button><label class="btn" for="f-csv">Impor CSV ke daftar pekerjaan</label><input class="visually-hidden" type="file" id="f-csv" accept=".csv,text/csv"></div>
+  <p class="msg" id="csv-msg" role="alert" hidden></p>
+  <div class="work">
+    <p class="eq">pip install ifcopenshell</p>
+    <p class="eq">python ifc_volume.py model.ifc --out volume.csv</p>
+    <p class="eq">python ifc_volume.py model.ifc --dry-run</p>
+    <p class="easy"><b>Bahasa gampang.</b> Model IFC itu seperti kotak lego yang tiap baloknya punya label ukuran. Skrip ini membuka kotaknya, membaca label tiap balok, lalu menjumlah per lantai. Balok yang tidak punya label ukuran tidak ditebak, hanya dicatat sebagai dilewati.</p>
+  </div>
+  <pre id="ifc-code" tabindex="0"></pre>
+  <div class="work">
+    <p>Kolom CSV yang dibaca alat ini: <span class="num">jalur, pekerjaan, satuan, volume</span>. Kolom lain diabaikan. Laju dan jumlah tim diisi di daftar setelah impor.</p>
+    <p>Bagian yang bergantung pada cara model dibuat: kuantitas hanya terbaca bila pembuat model mengekspor set kuantitas (Qto); nama lantai mengikuti struktur spasial model; elemen yang dimodelkan dua kali akan terhitung dua kali, dan skrip melaporkan pasangan dengan GlobalId berbeda tetapi nama, jenis, lantai, dan kuantitas sama sebagai dugaan duplikat.</p>
+  </div>
+</section>
+
+<!-- 5. NARASI -->
+<section class="panel" role="tabpanel" id="p-narasi" aria-labelledby="t-narasi" hidden>
+  <div class="panel__head">
+    <h2>Narasi jadwal untuk pemilik proyek</h2>
+    <p class="note">Isi faktanya, alat ini menyusun narasi berbahasa Inggris dengan urutan tetap. Bagian yang kosong ditandai, tidak diisi karangan. Sebab keterlambatan harus sesuai catatan harian proyek, dan setiap pernyataan soal hak perpanjangan waktu dicek ke kontrak sebelum dikirim.</p>
+  </div>
+  <div class="two">
+    <div>
+      <div class="block">
+        <div class="cell cell--wide"><label for="n-status">Posisi terhadap baseline (satu kalimat, bahasa Inggris)</label><textarea id="n-status"></textarea></div>
+        <div class="cell cell--wide"><label for="n-move">Pergeseran periode ini dan besarnya</label><textarea id="n-move"></textarea></div>
+        <div class="cell cell--wide"><label for="n-cause">Sebab, sesuai catatan</label><textarea id="n-cause"></textarea></div>
+        <div class="cell cell--wide"><label for="n-act">Tindakan yang sudah dan sedang dilakukan</label><textarea id="n-act"></textarea></div>
+        <div class="cell cell--wide"><label for="n-rec">Rencana pemulihan</label><textarea id="n-rec"></textarea></div>
+        <div class="cell"><label for="n-d1">Keterlambatan yang bisa dipulihkan (hari kerja)</label><input type="number" id="n-d1" min="0" step="1" inputmode="numeric"></div>
+        <div class="cell"><label for="n-d2">Keterlambatan yang menggeser tanggal selesai (hari kerja)</label><input type="number" id="n-d2" min="0" step="1" inputmode="numeric"></div>
+        <div class="cell cell--wide"><label for="n-ask">Yang dibutuhkan dari pemilik, dengan tanggal</label><textarea id="n-ask"></textarea></div>
+      </div>
+      <div class="row"><button class="btn" id="b-fill-n">Isi kalimat posisi dari hitungan</button></div>
+    </div>
+    <div>
+      <div class="out-text" id="n-out" aria-live="polite"></div>
+      <div class="row"><button class="btn btn--primary" id="b-copy-n">Salin narasi</button><span class="note num" id="n-count"></span></div>
+      <ul class="flags" id="n-flags"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6. STUDI KASUS -->
+<section class="panel" role="tabpanel" id="p-studi" aria-labelledby="t-studi" hidden>
+  <div class="panel__head">
+    <h2>Studi kasus dari fakta</h2>
+    <p class="note">Draf studi kasus berbahasa Inggris, 400 sampai 600 kata bila faktanya lengkap. Hanya angka yang Anda isi yang dipakai. Nama pihak lain, nilai, dan detail jadwal sering bersifat rahasia walau proyeknya diketahui umum, jadi cek kontrak dan minta izin tertulis sebelum terbit.</p>
+  </div>
+  <div class="two">
+    <div>
+      <div class="block">
+        <div class="cell"><label for="c-co">Jenis perusahaan</label><input type="text" id="c-co"></div>
+        <div class="cell"><label for="c-name">Deskriptor proyek</label><input type="text" id="c-name"></div>
+        <div class="cell"><label for="c-client">Jenis klien dan sektor</label><input type="text" id="c-client"></div>
+        <div class="cell"><label for="c-val">Rentang nilai dan durasi</label><input type="text" id="c-val"></div>
+        <div class="cell cell--wide"><label for="c-scope">Lingkup yang dikerjakan</label><textarea id="c-scope"></textarea></div>
+        <div class="cell cell--wide"><label for="c-chal">Kendala dan tantangan</label><textarea id="c-chal"></textarea></div>
+        <div class="cell cell--wide"><label for="c-app">Yang dikerjakan berbeda</label><textarea id="c-app"></textarea></div>
+        <div class="cell cell--wide"><label for="c-out">Hasil beserta buktinya</label><textarea id="c-out"></textarea></div>
+        <div class="cell cell--wide"><label for="c-rel">Pekerjaan ini relevan untuk siapa</label><input type="text" id="c-rel"></div>
+        <div class="cell cell--wide"><label for="c-perm">Izin tertulis klien untuk dijadikan referensi</label><select id="c-perm"><option value="no">Belum ada izin tertulis</option><option value="yes">Sudah ada izin tertulis</option></select></div>
+      </div>
+    </div>
+    <div>
+      <div class="out-text" id="c-outtext" aria-live="polite"></div>
+      <div class="row"><button class="btn btn--primary" id="b-copy-c">Salin draf</button><span class="note num" id="c-count"></span></div>
+      <ul class="flags" id="c-flags"></ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var KEY = 'lajukerja.v1';
+var fmt = function (x, d) { return isFinite(x) ? x.toLocaleString('id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }) : 'tidak terhingga'; };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+var parseD = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+var showD = function (d) { return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'belum ada'; };
+var showDen = function (d) { return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+var uid = function () { return 'r' + Math.random().toString(36).slice(2, 9); };
+var num = function (v) { var x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : 0; };
+
+/* ---------- state ---------- */
+var today = new Date();
+var S = {
+  start: iso(today), target: '', dpw: 6, hpd: 8, vari: 15, ot: 0, ote: 80,
+  rows: [], risk: {}, meas: { q: '', n: 1, t: '', w: '' },
+  nar: {}, cs: { perm: 'no' }
+};
+var undoSnap = null;
+function load() { try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') merge(j); } catch (e) {} }
+function merge(j) { Object.keys(S).forEach(function (k) { if (j[k] != null) S[k] = j[k]; }); if (!Array.isArray(S.rows)) S.rows = []; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- calendar ---------- */
+function isWork(d, dpw) { var g = d.getDay(); if (dpw >= 7) return true; if (dpw == 6) return g !== 0; return g !== 0 && g !== 6; }
+function workDaysBetween(a, b, dpw) { if (!a || !b || b < a) return 0; var n = 0, d = new Date(a); while (d <= b) { if (isWork(d, dpw)) n++; d.setDate(d.getDate() + 1); } return n; }
+function nthWorkDay(a, n, dpw) { if (!a || n <= 0) return a ? new Date(a) : null; var d = new Date(a), c = 0; for (var i = 0; i < 20000; i++) { if (isWork(d, dpw)) { c++; if (c >= n) return d; } d.setDate(d.getDate() + 1); } return d; }
+
+/* ---------- engine ----------
+   Qs = Q - Qd ;  D = ceil( Qs / (P x n x eta x f) ) ;  jalur = sum(D) ;  proyek = max(jalur)
+   f  = (h + h_ot x e_ot) / h                                                          */
+function otFactor(useOt) { var h = num(S.hpd) || 8; return useOt ? (h + num(S.ot) * num(S.ote) / 100) / h : 1; }
+function rem(r) { return Math.max(0, num(r.q) - num(r.done)); }
+function dur(r, n, f, pm) { var cap = num(r.p) * (pm || 1) * n * (num(r.eff) / 100) * f; var q = rem(r); if (q <= 0) return 0; if (cap <= 0) return Infinity; return Math.ceil(q / cap - 1e-9); }
+function plan(crews, f, pm) {
+  var paths = {}, order = [];
+  S.rows.forEach(function (r) {
+    var k = (r.path || '').trim() || 'Tanpa jalur';
+    if (!paths[k]) { paths[k] = { name: k, items: [], total: 0 }; order.push(k); }
+    var n = crews ? crews[r.id] : Math.max(1, Math.round(num(r.n)) || 1);
+    var d = dur(r, n, f, pm);
+    paths[k].items.push({ r: r, n: n, d: d, from: paths[k].total }); paths[k].total += d;
+  });
+  var list = order.map(function (k) { return paths[k]; });
+  var max = 0, crit = null, crewDays = 0;
+  list.forEach(function (p) { if (p.total > max || crit == null) { if (p.total >= max) { max = p.total; crit = p; } } p.items.forEach(function (it) { if (isFinite(it.d)) crewDays += it.n * it.d; }); });
+  return { paths: list, max: max, crit: crit, crewDays: crewDays };
+}
+/* Bobot_i = w_i / sum(w) ; w = Q x H (biaya) bila semua harga satuan terisi, kalau tidak w = Q / (P x eta) (tim-hari), kalau tidak sama rata */
+function weights() {
+  var rows = S.rows.filter(function (r) { return num(r.q) > 0; });
+  var allH = rows.length > 0 && rows.every(function (r) { return num(r.h) > 0; }), allP = rows.length > 0 && rows.every(function (r) { return num(r.p) > 0 && num(r.eff) > 0; });
+  var basis = allH ? 'biaya' : (allP ? 'tim-hari' : 'rata'), w = {}, sum = 0, prog = 0;
+  rows.forEach(function (r) { var x = allH ? num(r.q) * num(r.h) : (allP ? num(r.q) / (num(r.p) * num(r.eff) / 100) : 1); w[r.id] = x; sum += x; });
+  rows.forEach(function (r) { w[r.id] = sum > 0 ? w[r.id] / sum : 0; prog += w[r.id] * Math.min(1, num(r.done) / num(r.q)); });
+  return { w: w, basis: basis, prog: prog, n: rows.length };
+}
+function baseCrews() { var c = {}; S.rows.forEach(function (r) { c[r.id] = Math.max(1, Math.round(num(r.n)) || 1); }); return c; }
+function greedy(f, avail) {
+  var c = baseCrews(), guard = 0, feasible = true;
+  while (guard++ < 2000) {
+    var pl = plan(c, f), late = pl.paths.filter(function (p) { return p.total > avail; });
+    if (!late.length) break;
+    late.sort(function (a, b) { return b.total - a.total; });
+    var best = null;
+    late[0].items.forEach(function (it) {
+      var nmax = Math.max(it.n, Math.round(num(it.r.nmax)) || it.n);
+      if (it.n >= nmax || it.d === 0) return;
+      var gain = (isFinite(it.d) ? it.d : 1e9) - dur(it.r, it.n + 1, f);
+      if (gain > 0 && (!best || gain > best.gain)) best = { id: it.r.id, gain: gain };
+    });
+    if (!best) { feasible = false; break; }
+    c[best.id]++;
+  }
+  return { crews: c, feasible: feasible };
+}
+function ctx() {
+  var a = parseD(S.start), b = parseD(S.target), dpw = +S.dpw;
+  return { a: a, b: b, dpw: dpw, avail: b ? workDaysBetween(a, b, dpw) : null };
+}
+
+/* ---------- tabs ---------- */
+var TABS = ['produktivitas', 'gambar', 'percepatan', 'risiko', 'ifc', 'narasi', 'studi'];
+function go(name, push) {
+  if (TABS.indexOf(name) < 0) name = TABS[0];
+  TABS.forEach(function (t) { var on = t === name; $('p-' + t).hidden = !on; var b = $('t-' + t); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+  var b = $('t-' + name), m = $('mark');
+  m.style.transform = 'translateX(' + b.offsetLeft + 'px) scaleX(' + (b.offsetWidth / 100) + ')';
+  if (b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (push) { try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; } }
+}
+$('tabs').addEventListener('pointerdown', function (e) { var t = e.target.closest('.tab'); if (t && e.pointerType !== 'mouse') go(t.dataset.tab, true); });
+$('tabs').addEventListener('click', function (e) { var t = e.target.closest('.tab'); if (t) go(t.dataset.tab, true); });
+$('tabs').addEventListener('keydown', function (e) {
+  var i = TABS.indexOf((document.activeElement.dataset || {}).tab); if (i < 0) return;
+  if (e.key === 'ArrowRight') i = (i + 1) % TABS.length; else if (e.key === 'ArrowLeft') i = (i + TABS.length - 1) % TABS.length; else return;
+  e.preventDefault(); go(TABS[i], true); $('t-' + TABS[i]).focus();
+});
+window.addEventListener('hashchange', function () { go(location.hash.slice(1), false); });
+window.addEventListener('resize', function () { go(location.hash.slice(1) || TABS[0], false); });
+document.addEventListener('click', function (e) { var g = e.target.closest('[data-go]'); if (g) go(g.dataset.go, true); });
+
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('is-on'); }, 1800); }
+function copy(text, ok) { var done = function () { toast(ok); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Tidak bisa menyalin. Pilih teksnya lalu salin manual.'); } ta.remove(); } }
+
+/* ---------- register ---------- */
+var COLS = [['path', 'text', 'w-path', 'Jalur'], ['name', 'text', 'w-name', 'Pekerjaan'], ['unit', 'text', 'w-unit', 'Satuan'], ['q', 'number', '', 'Volume total'], ['done', 'number', '', 'Sudah selesai'], ['p', 'number', '', 'Laju per tim per hari'], ['n', 'number', '', 'Jumlah tim'], ['nmax', 'number', '', 'Maks tim'], ['eff', 'number', '', 'Efisiensi persen'], ['h', 'number', '', 'Harga satuan']];
+function newRow(o) { return Object.assign({ id: uid(), path: '', name: '', unit: '', q: '', done: 0, p: '', n: 1, nmax: 1, eff: 100, h: '' }, o || {}); }
+function renderRows() {
+  $('rows').innerHTML = S.rows.map(function (r) {
+    return '<tr data-id="' + r.id + '">' + COLS.map(function (c) {
+      return '<td class="' + c[2] + '"><input aria-label="' + c[3] + '" data-k="' + c[0] + '" type="' + c[1] + '"' + (c[1] === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + ' value="' + esc(r[c[0]]) + '"></td>';
+    }).join('') + '<td class="out" data-o="bob"></td><td class="out" data-o="rem"></td><td class="out" data-o="dur"></td><td class="out" data-o="fin"></td><td><button class="btn btn--quiet" data-del="' + r.id + '">Hapus</button></td></tr>';
+  }).join('');
+  $('m-row').innerHTML = S.rows.length ? S.rows.map(function (r, i) { return '<option value="' + r.id + '">' + esc((r.name || 'Baris ' + (i + 1)) + (r.path ? ' (' + r.path + ')' : '')) + '</option>'; }).join('') : '<option value="">Belum ada baris</option>';
+  recalc();
+}
+$('rows').addEventListener('input', function (e) {
+  var tr = e.target.closest('tr'), k = e.target.dataset.k; if (!tr || !k) return;
+  var r = S.rows.find(function (x) { return x.id === tr.dataset.id; }); if (!r) return;
+  r[k] = e.target.value; recalc();
+});
+$('rows').addEventListener('change', function (e) { if (e.target.dataset.k === 'name' || e.target.dataset.k === 'path') renderRowOptions(); });
+function renderRowOptions() { var v = $('m-row').value; $('m-row').innerHTML = S.rows.map(function (r, i) { return '<option value="' + r.id + '">' + esc((r.name || 'Baris ' + (i + 1)) + (r.path ? ' (' + r.path + ')' : '')) + '</option>'; }).join(''); $('m-row').value = v; }
+$('rows').addEventListener('click', function (e) { var d = e.target.dataset.del; if (!d) return; var i = S.rows.findIndex(function (x) { return x.id === d; }); gone = { row: S.rows.splice(i, 1)[0], i: i }; renderRows(); $('b-restore').hidden = false; toast('Baris dihapus.'); });
+var gone = null;
+$('b-restore').addEventListener('click', function () { if (!gone) return; S.rows.splice(Math.min(gone.i, S.rows.length), 0, gone.row); gone = null; $('b-restore').hidden = true; renderRows(); toast('Baris dikembalikan.'); });
+function addRow() { var last = S.rows[S.rows.length - 1]; S.rows.push(newRow({ path: last ? last.path : '' })); renderRows(); var ins = $('rows').querySelectorAll('tr:last-child input'); if (ins[1]) ins[1].focus(); }
+$('b-add').addEventListener('click', addRow); $('b-add0').addEventListener('click', addRow);
+$('b-sample').addEventListener('click', function () {
+  S.rows = [
+    newRow({ path: 'Contoh gedung', name: 'Contoh: plester dan aci dinding', unit: 'm²', q: 400, done: 250, p: 40, n: 1, nmax: 3, eff: 100 }),
+    newRow({ path: 'Contoh gedung', name: 'Contoh: pasang panel dinding', unit: 'm²', q: 600, done: 0, p: 60, n: 1, nmax: 2, eff: 100 }),
+    newRow({ path: 'Contoh area luar', name: 'Contoh: cable trench', unit: 'm', q: 120, done: 30, p: 6, n: 1, nmax: 3, eff: 100 }),
+    newRow({ path: 'Contoh area luar', name: 'Contoh: ductbank', unit: 'm', q: 80, done: 20, p: 5, n: 1, nmax: 2, eff: 100 }),
+    newRow({ path: 'Contoh jalan', name: 'Contoh: rigid pavement', unit: 'm³', q: 150, done: 0, p: 50, n: 1, nmax: 1, eff: 100 })
+  ];
+  if (!S.target) { var a = parseD(S.start) || today; S.target = iso(nthWorkDay(a, 18, +S.dpw)); $('s-target').value = S.target; }
+  renderRows(); toast('Baris contoh dimuat. Ganti dengan data proyek.');
+});
+$('b-clear').addEventListener('click', function () { if (!S.rows.length) return; if (!window.confirm('Kosongkan semua baris pekerjaan? Tindakan ini tidak bisa dibatalkan.')) return; S.rows = []; undoSnap = null; renderRows(); });
+$('b-export').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'lajukerja-' + iso(new Date()) + '.json'; document.body.appendChild(a); a.click(); a.remove(); });
+$('f-json').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return; var rd = new FileReader();
+  rd.onload = function () { try { var j = JSON.parse(rd.result); if (!j || !Array.isArray(j.rows)) throw 0; merge(j); S.rows.forEach(function (r) { if (!r.id) r.id = uid(); }); bindInputs(); renderRows(); renderForms(); msg('reg-msg', ''); toast('Berkas dibuka.'); } catch (x) { msg('reg-msg', 'Berkas itu bukan simpanan LajuKerja. Pilih berkas JSON yang dibuat dari tombol Simpan ke berkas JSON.'); } e.target.value = ''; };
+  rd.readAsText(f);
+});
+function msg(id, t) { var el = $(id); el.textContent = t; el.hidden = !t; }
+
+/* CSV import */
+function parseCSV(text) {
+  var rows = [], row = [], cur = '', q = false, sep = (text.split('\n')[0].split(';').length > text.split('\n')[0].split(',').length) ? ';' : ',';
+  for (var i = 0; i < text.length; i++) { var ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row); row = []; }
+    else cur += ch; }
+  row.push(cur); if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+  return rows;
+}
+$('f-csv').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return; var rd = new FileReader();
+  rd.onload = function () {
+    var rows = parseCSV(String(rd.result).replace(/^﻿/, '')); e.target.value = '';
+    if (rows.length < 2) return msg('csv-msg', 'CSV kosong atau hanya berisi baris judul. Jalankan skrip tanpa --dry-run lalu impor berkas hasilnya.');
+    var h = rows[0].map(function (c) { return c.trim().toLowerCase(); }), ix = { path: h.indexOf('jalur'), name: h.indexOf('pekerjaan'), unit: h.indexOf('satuan'), q: h.indexOf('volume') };
+    if (ix.name < 0 || ix.q < 0) return msg('csv-msg', 'Kolom pekerjaan dan volume tidak ditemukan. Baris pertama CSV harus memuat jalur, pekerjaan, satuan, volume.');
+    var add = 0, skip = 0;
+    rows.slice(1).forEach(function (r) { var q = num(r[ix.q]); var nm = (r[ix.name] || '').trim(); if (!nm || q <= 0) { skip++; return; } S.rows.push(newRow({ path: ix.path >= 0 ? (r[ix.path] || '').trim() : '', name: nm, unit: ix.unit >= 0 ? (r[ix.unit] || '').trim() : '', q: Math.round(q * 1000) / 1000 })); add++; });
+    msg('csv-msg', ''); renderRows(); toast(add + ' baris masuk, ' + skip + ' baris dilewati.'); if (add) go('produktivitas', true);
+  };
+  rd.readAsText(f);
+});
+
+/* ---------- recalc ---------- */
+function recalc() {
+  save();
+  var c = ctx(), has = S.rows.length > 0;
+  $('empty').hidden = has; $('full').hidden = !has; $('acc-empty').hidden = has; $('acc-full').hidden = !has;
+  var pl = plan(null, 1), v = Math.min(90, Math.max(0, num(S.vari))) / 100;
+  var plO = plan(null, 1, 1 + v), plP = plan(null, 1, Math.max(0.01, 1 - v));
+  $('o-avail').textContent = c.avail == null ? 'isi target' : fmt(c.avail, 0);
+  $('o-dur').textContent = fmt(pl.max, 0); $('o-durname').textContent = pl.crit && has ? 'hari kerja, jalur ' + pl.crit.name : 'hari kerja';
+  var fin = has && isFinite(pl.max) ? nthWorkDay(c.a, pl.max, c.dpw) : null;
+  $('o-finish').textContent = has ? (isFinite(pl.max) ? showD(fin) : 'isi laju dulu') : 'belum ada';
+  $('o-range').textContent = has && isFinite(plP.max) && v > 0 ? 'rentang ' + showD(nthWorkDay(c.a, plO.max, c.dpw)) + ' sampai ' + showD(nthWorkDay(c.a, plP.max, c.dpw)) : '';
+  var sl = $('o-slack'); sl.className = 'val';
+  if (c.avail == null || !has || !isFinite(pl.max)) { sl.textContent = 'belum bisa'; $('o-slacknote').textContent = c.avail == null ? 'isi tanggal target' : 'lengkapi daftar'; }
+  else { var s = c.avail - pl.max; sl.textContent = fmt(Math.abs(s), 0); sl.classList.add(s < 0 ? 'val--late' : 'val--ok'); $('o-slacknote').textContent = s < 0 ? 'hari kerja terlambat' : 'hari kerja cadangan'; }
+
+  var W = weights();
+  $('o-prog').textContent = W.n ? fmt(W.prog * 100, 1) : '0';
+  $('o-progbasis').textContent = W.n ? 'persen, bobot menurut ' + (W.basis === 'biaya' ? 'biaya (volume kali harga satuan)' : W.basis === 'tim-hari' ? 'tim-hari (isi harga satuan untuk bobot biaya)' : 'jumlah baris (isi laju atau harga satuan)') : 'persen';
+  /* per-row outputs and validation */
+  pl.paths.forEach(function (p) { p.items.forEach(function (it) {
+    var tr = $('rows').querySelector('tr[data-id="' + it.r.id + '"]'); if (!tr) return;
+    tr.querySelector('[data-o="bob"]').textContent = W.w[it.r.id] != null ? fmt(W.w[it.r.id] * 100, 1) : 'isi volume';
+    tr.querySelector('[data-o="rem"]').textContent = fmt(rem(it.r));
+    tr.querySelector('[data-o="dur"]').textContent = isFinite(it.d) ? fmt(it.d, 0) : 'isi laju';
+    var f = isFinite(p.total) && isFinite(it.d) ? nthWorkDay(c.a, it.from + it.d, c.dpw) : null, cell = tr.querySelector('[data-o="fin"]');
+    cell.textContent = it.d === 0 ? 'selesai' : (f ? showD(f) : 'belum bisa'); cell.classList.toggle('late', !!(f && c.b && f > c.b));
+    var bad = num(it.r.done) > num(it.r.q) && num(it.r.q) > 0; tr.querySelector('[data-k="done"]').setAttribute('aria-invalid', bad ? 'true' : 'false');
+    tr.querySelector('[data-k="nmax"]').setAttribute('aria-invalid', num(it.r.nmax) < num(it.r.n) ? 'true' : 'false');
+  }); });
+  var bads = S.rows.filter(function (r) { return num(r.done) > num(r.q) && num(r.q) > 0; }).length, badm = S.rows.filter(function (r) { return num(r.nmax) < num(r.n); }).length;
+  msg('reg-msg', bads ? bads + ' baris punya volume selesai lebih besar dari volume total. Sisa dihitung nol; periksa angkanya.' : (badm ? badm + ' baris punya maks tim lebih kecil dari jumlah tim. Maks tim dianggap sama dengan jumlah tim.' : ''));
+
+  renderStrip(pl, c); renderWork1(pl, c); renderMeasure(); renderAccel(c); renderNarr(); renderCase();
+}
+
+function renderStrip(pl, c) {
+  if (!S.rows.length) { $('strip').innerHTML = ''; return; }
+  var finite = pl.paths.map(function (p) { return isFinite(p.total) ? p.total : 0; }), scale = Math.max.apply(null, finite.concat([c.avail || 0, 1]));
+  var html = pl.paths.map(function (p) {
+    var late = c.avail != null && p.total > c.avail, crit = p === pl.crit;
+    return '<div class="lane' + (crit ? ' lane--crit' : '') + '"><div class="lane__top"><span class="strong">' + esc(p.name) + (crit ? ', jalur terpanjang' : '') + '</span><span class="num' + (late ? ' is-late' : '') + '">' + (isFinite(p.total) ? fmt(p.total, 0) + ' hari' : 'laju belum diisi') + (c.avail != null && isFinite(p.total) ? (late ? ', telat ' + fmt(p.total - c.avail, 0) : ', cadangan ' + fmt(c.avail - p.total, 0)) : '') + '</span></div>' +
+      '<div class="lane__track"><div class="lane__segs">' + p.items.filter(function (it) { return isFinite(it.d) && it.d > 0; }).map(function (it) { return '<div class="seg" style="width:' + (it.d / scale * 100) + '%" title="' + esc(it.r.name) + ', ' + it.d + ' hari">' + esc(it.r.name || 'Tanpa nama') + ' <span class="num">' + it.d + '</span></div>'; }).join('') + '</div>' +
+      (c.avail != null ? '<span class="lane__target" style="left:' + Math.min(100, c.avail / scale * 100) + '%"></span>' : '') + '</div></div>';
+  }).join('');
+  $('strip').innerHTML = html + '<p class="strip__key">Tiap kotak satu pekerjaan, lebarnya sebanding durasi. Garis tegak tebal adalah target' + (c.avail != null ? ', ' + fmt(c.avail, 0) + ' hari kerja dari mulai hitung' : ' (isi tanggal target untuk memunculkannya)') + '.</p>';
+}
+
+function renderWork1(pl, c) {
+  var p = pl.crit; if (!p || !S.rows.length) { $('work1').innerHTML = ''; return; }
+  var it = p.items.filter(function (x) { return x.d > 0; }).sort(function (a, b) { return (isFinite(b.d) ? b.d : 1e9) - (isFinite(a.d) ? a.d : 1e9); })[0];
+  var h = '<p><span class="strong">Langkah hitung, jalur terpanjang: ' + esc(p.name) + '.</span> Dasar hitungan: laju tim tetap sepanjang pekerjaan, output naik sebanding jumlah tim sampai batas maks tim, dan durasi dibulatkan ke atas per pekerjaan karena tim pindah di batas hari.</p>' +
+    '<p class="eq">Qₛ = Q − Q_d &nbsp;&nbsp;|&nbsp;&nbsp; D = ⌈ Qₛ ÷ (P × n × η) ⌉ &nbsp;&nbsp;|&nbsp;&nbsp; D_jalur = Σ D &nbsp;&nbsp;|&nbsp;&nbsp; D_proyek = maks(D_jalur)</p>' +
+    '<p class="note">Q volume total, Q_d volume selesai, Qₛ sisa volume, P laju per tim per hari, n jumlah tim, η efisiensi (cuaca, akses, menunggu), D durasi dalam hari kerja.</p>';
+  if (it) {
+    var u = esc(it.r.unit || 'satuan');
+    h += '<p class="eq">' + esc(it.r.name || 'Pekerjaan') + ': Qₛ = ' + fmt(num(it.r.q)) + ' − ' + fmt(num(it.r.done)) + ' = ' + fmt(rem(it.r)) + ' ' + u + '</p>';
+    h += isFinite(it.d) ? '<p class="eq">D = ⌈ ' + fmt(rem(it.r)) + ' ÷ (' + fmt(num(it.r.p)) + ' × ' + it.n + ' × ' + fmt(num(it.r.eff) / 100) + ') ⌉ = ⌈ ' + fmt(rem(it.r) / (num(it.r.p) * it.n * num(it.r.eff) / 100)) + ' ⌉ = ' + it.d + ' hari kerja</p>' : '<p class="eq">D belum bisa dihitung: laju per tim per hari masih kosong.</p>';
+    h += '<p class="eq">D_jalur = ' + p.items.map(function (x) { return isFinite(x.d) ? x.d : '?'; }).join(' + ') + ' = ' + (isFinite(p.total) ? p.total + ' hari kerja' : 'belum lengkap') + '</p>';
+    if (isFinite(it.d)) h += '<p class="easy"><b>Bahasa gampang.</b> Masih ada ' + fmt(rem(it.r)) + ' ' + u + ' ' + esc(it.r.name || 'pekerjaan') + '. Satu tim sanggup ' + fmt(num(it.r.p) * num(it.r.eff) / 100) + ' ' + u + ' sehari, dan ada ' + it.n + ' tim. Jadi sehari habis ' + fmt(num(it.r.p) * it.n * num(it.r.eff) / 100) + ' ' + u + ', dan butuh ' + it.d + ' hari sampai habis. Semua pekerjaan di jalur ini antre satu per satu, jadi harinya dijumlah: ' + (isFinite(p.total) ? p.total : '?') + ' hari. Jalur yang paling lama menentukan kapan semuanya selesai.</p>';
+  }
+  var W = weights();
+  if (W.n) h += '<p class="eq">Bobotᵢ = wᵢ ÷ Σw, dengan wᵢ = ' + (W.basis === 'biaya' ? 'Qᵢ × Hᵢ' : W.basis === 'tim-hari' ? 'Qᵢ ÷ (Pᵢ × ηᵢ)' : '1') + ' &nbsp;&nbsp;|&nbsp;&nbsp; Progres = Σ (Bobotᵢ × Q_d,ᵢ ÷ Qᵢ) = ' + fmt(W.prog * 100, 1) + ' %</p><p class="note">H harga satuan. Bobot dihitung dari biaya bila semua harga satuan terisi; bila belum, dari tim-hari yang dibutuhkan; bila laju juga kosong, dibagi rata. Bobot kontrak yang sudah disetujui tetap yang berlaku untuk laporan resmi.</p><p class="easy"><b>Bahasa gampang.</b> Bobot itu seberapa besar potongan kue milik tiap pekerjaan. Pekerjaan besar dapat potongan besar. Progres dihitung dengan menjumlah potongan kue yang sudah dimakan: kalau pekerjaan berbobot 40 persen baru selesai separuh, ia menyumbang 20 persen.</p>';
+  $('work1').innerHTML = h;
+}
+
+/* ---------- measured rate ---------- */
+function measured() { var q = num(S.meas.q), n = Math.max(1, num(S.meas.n)), t = num(S.meas.t), w = num(S.meas.w), h = num(S.hpd) || 8; var P = t > 0 ? q / (n * t) : 0; return { q: q, n: n, t: t, w: w, h: h, P: P, oh: w > 0 ? P / w : 0, oj: w > 0 ? P / (w * h) : 0 }; }
+function renderMeasure() {
+  var m = measured(), r = S.rows.find(function (x) { return x.id === $('m-row').value; }), u = esc(r && r.unit ? r.unit : 'satuan');
+  if (!(m.q > 0 && m.t > 0)) { $('work-m').innerHTML = '<p class="note">Isi volume terpasang dan lama pengamatan. Contoh sumber datanya: laporan harian atau opname mingguan.</p><p class="eq">P = Qₐ ÷ (n × t)</p>'; $('b-apply-m').disabled = true; return; }
+  $('b-apply-m').disabled = !r;
+  var h = '<p class="eq">P = Qₐ ÷ (n × t) = ' + fmt(m.q) + ' ÷ (' + fmt(m.n, 0) + ' × ' + fmt(m.t) + ') = ' + fmt(m.P) + ' ' + u + ' per tim per hari</p>';
+  if (m.w > 0) h += '<p class="eq">per orang-hari = P ÷ w = ' + fmt(m.P) + ' ÷ ' + fmt(m.w, 0) + ' = ' + fmt(m.oh, 3) + ' ' + u + '/OH</p><p class="eq">per orang-jam = P ÷ (w × h) = ' + fmt(m.P) + ' ÷ (' + fmt(m.w, 0) + ' × ' + fmt(m.h) + ') = ' + fmt(m.oj, 3) + ' ' + u + '/OJ</p>';
+  h += '<p class="note">Qₐ volume terpasang selama pengamatan, n jumlah tim, t lama pengamatan dalam hari kerja, w pekerja per tim, h jam kerja normal per hari.</p>';
+  h += '<p class="easy"><b>Bahasa gampang.</b> ' + fmt(m.n, 0) + ' tim menyelesaikan ' + fmt(m.q) + ' ' + u + ' dalam ' + fmt(m.t) + ' hari. Dibagi rata, satu tim menghasilkan ' + fmt(m.P) + ' ' + u + ' sehari. Angka ini lebih jujur daripada angka rencana karena diambil dari yang benar-benar terjadi di lapangan.</p>';
+  $('work-m').innerHTML = h;
+}
+[['m-q', 'q'], ['m-n', 'n'], ['m-t', 't'], ['m-w', 'w']].forEach(function (p) { $(p[0]).addEventListener('input', function (e) { S.meas[p[1]] = e.target.value; save(); renderMeasure(); }); });
+$('m-row').addEventListener('change', renderMeasure);
+$('b-apply-m').addEventListener('click', function () { var r = S.rows.find(function (x) { return x.id === $('m-row').value; }), m = measured(); if (!r || !(m.P > 0)) return; r.p = Math.round(m.P * 1000) / 1000; renderRows(); $('m-row').value = r.id; renderMeasure(); toast('Laju ' + (r.name || 'baris') + ' diganti jadi ' + fmt(r.p) + '.'); });
+
+/* ---------- acceleration ---------- */
+var lastScn = [];
+function renderAccel(c) {
+  var f = otFactor(true); $('o-f').textContent = fmt(f, 2);
+  if (!S.rows.length) return;
+  var avail = c.avail == null ? Infinity : c.avail, base = baseCrews();
+  var g1 = greedy(1, avail), g2 = greedy(f, avail);
+  var scn = [
+    { name: 'Kondisi sekarang', crews: base, f: 1, feas: true, ot: false },
+    { name: 'Lembur saja', crews: base, f: f, feas: true, ot: true },
+    { name: 'Tambah tim saja', crews: g1.crews, f: 1, feas: g1.feasible, ot: false },
+    { name: 'Tambah tim dan lembur', crews: g2.crews, f: f, feas: g2.feasible, ot: true }
+  ];
+  lastScn = scn;
+  $('scn').innerHTML = scn.map(function (s, i) {
+    var pl = plan(s.crews, s.f), slack = c.avail == null ? null : c.avail - pl.max, otH = 0;
+    if (s.ot) pl.paths.forEach(function (p) { p.items.forEach(function (it) { if (isFinite(it.d)) otH += it.n * it.d * num(S.ot); }); });
+    var changed = Object.keys(s.crews).some(function (k) { return s.crews[k] !== base[k]; });
+    return '<tr><td class="strong">' + s.name + (s.feas ? '' : '<br><span class="note">batas maks tim habis sebelum target tercapai</span>') + '</td><td class="out">' + fmt(pl.max, 0) + '</td><td class="out">' + (isFinite(pl.max) ? showD(nthWorkDay(c.a, pl.max, c.dpw)) : 'belum bisa') + '</td><td class="out' + (slack != null && slack < 0 ? ' late' : '') + '">' + (slack == null || !isFinite(pl.max) ? 'isi target' : (slack < 0 ? 'telat ' + fmt(-slack, 0) : 'cadangan ' + fmt(slack, 0))) + '</td><td class="out">' + fmt(pl.crewDays, 0) + '</td><td class="out">' + fmt(otH, 1) + '</td><td>' + (changed ? '<button class="btn" data-apply="' + i + '">Terapkan jumlah tim</button>' : '') + '</td></tr>';
+  }).join('');
+
+  var pl0 = plan(base, 1), plB = plan(g2.crews, f);
+  var rows = [];
+  pl0.paths.forEach(function (p, pi) { p.items.forEach(function (it, ii) {
+    var nb = plB.paths[pi].items[ii], ratio = c.avail != null && c.avail > 0 && isFinite(p.total) && p.total > c.avail ? p.total / c.avail : 1;
+    rows.push('<tr><td>' + esc(p.name) + '</td><td>' + esc(it.r.name || 'Tanpa nama') + '</td><td class="out">' + it.n + '</td><td class="out">' + nb.n + '</td><td class="out">' + (isFinite(it.d) ? it.d : 'isi laju') + '</td><td class="out">' + (isFinite(nb.d) ? nb.d : 'isi laju') + '</td><td class="out">' + (num(it.r.p) > 0 ? fmt(num(it.r.p) * ratio) + ' ' + esc(it.r.unit || '') : 'isi laju') + '</td></tr>');
+  }); });
+  $('det').innerHTML = rows.join('');
+
+  var p = pl0.crit, h = '<p class="eq">f = (h + h_ot × e_ot) ÷ h = (' + fmt(num(S.hpd)) + ' + ' + fmt(num(S.ot)) + ' × ' + fmt(num(S.ote) / 100) + ') ÷ ' + fmt(num(S.hpd)) + ' = ' + fmt(f, 3) + '</p>' +
+    '<p class="eq">D = ⌈ Qₛ ÷ (P × n × η × f) ⌉ &nbsp;&nbsp;|&nbsp;&nbsp; P_min = P × (D_jalur ÷ A)</p>' +
+    '<p class="note">h jam kerja normal, h_ot jam lembur per hari, e_ot efisiensi jam lembur terhadap jam normal (masukan Anda, ambil dari pengamatan sendiri), f faktor output hari lembur, A hari kerja tersedia sampai target, P_min laju yang dibutuhkan bila jumlah tim tidak diubah.</p>';
+  if (p && c.avail != null && isFinite(p.total)) {
+    var late = p.total - c.avail;
+    h += '<p class="eq">Jalur ' + esc(p.name) + ': D_jalur − A = ' + p.total + ' − ' + c.avail + ' = ' + late + ' hari kerja' + (late > 0 ? ' (terlambat)' : ' (tidak terlambat)') + '</p>';
+    if (late > 0 && c.avail > 0) h += '<p class="eq">Rasio percepatan = D_jalur ÷ A = ' + p.total + ' ÷ ' + c.avail + ' = ' + fmt(p.total / c.avail, 3) + '</p>';
+    h += late > 0
+      ? '<p class="easy"><b>Bahasa gampang.</b> Jalur ' + esc(p.name) + ' butuh ' + p.total + ' hari, padahal waktunya tinggal ' + c.avail + ' hari. Kurang ' + late + ' hari. Ada tiga cara mengejar: tambah tangan (tim baru), tambah jam (lembur), atau keduanya. Tambah tim di pekerjaan yang jalurnya tidak terlambat tidak menolong sama sekali, sama seperti mempercepat kasir di antrean yang sudah kosong. Lembur memberi jam ekstra, tetapi orang yang capek bekerja lebih lambat, jadi satu jam lembur dihitung hanya ' + fmt(num(S.ote), 0) + ' persen dari jam normal.</p>'
+      : '<p class="easy"><b>Bahasa gampang.</b> Jalur terpanjang butuh ' + p.total + ' hari dan waktunya ada ' + c.avail + ' hari. Masih cukup, jadi tidak perlu menambah tim atau lembur. Simpan sisanya sebagai cadangan.</p>';
+  } else if (c.avail == null) h += '<p class="note">Isi tanggal target di tab Produktivitas agar selisih dan saran bisa dihitung.</p>';
+  h += '<p class="note">Batasan yang perlu diingat: tambahan tim hanya menolong selama ada ruang kerja, material, dan alat untuknya. Angka maks tim adalah tempat Anda menyatakan batas itu. Pekerjaan yang menunggu pihak lain (serah terima area, kedatangan material, umur beton) tidak bisa dipercepat dengan tambah tim; masukkan waktu tunggunya sebagai baris tersendiri.</p>';
+  $('work2').innerHTML = h;
+}
+$('scn').addEventListener('click', function (e) {
+  var i = e.target.dataset.apply; if (i == null) return; var s = lastScn[+i]; if (!s) return;
+  undoSnap = S.rows.map(function (r) { return { id: r.id, n: r.n }; });
+  S.rows.forEach(function (r) { r.n = s.crews[r.id]; }); renderRows(); $('b-undo').disabled = false; toast('Jumlah tim dari skenario ' + s.name + ' diterapkan ke daftar.');
+});
+$('b-undo').addEventListener('click', function () { if (!undoSnap) return; undoSnap.forEach(function (u) { var r = S.rows.find(function (x) { return x.id === u.id; }); if (r) r.n = u.n; }); undoSnap = null; $('b-undo').disabled = true; renderRows(); toast('Jumlah tim dikembalikan.'); });
+
+/* ---------- takeoff from a drawing PDF ---------- */
+var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+var TK = { pdf: null, page: null, wpt: 0, pts: [], task: null, photos: [], ai: [] };
+var r3 = function (x) { return Math.round(x * 1000) / 1000; };
+function loadPdfJs() { return new Promise(function (res, rej) { if (window.pdfjsLib) return res(); var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js'; sc.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(); }; sc.onerror = function () { rej(new Error('net')); }; document.head.appendChild(sc); }); }
+$('f-pdf').addEventListener('change', function (e) {
+  var f = e.target.files[0]; if (!f) return; msg('pdf-msg', ''); $('tk-status').textContent = 'Membuka gambar…';
+  loadPdfJs().then(function () { return f.arrayBuffer(); }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+    TK.pdf = pdf; var o = ''; for (var i = 1; i <= pdf.numPages; i++) o += '<option value="' + i + '">' + i + ' dari ' + pdf.numPages + '</option>';
+    $('tk-page').innerHTML = o; $('tk-empty').hidden = true; $('tk-full').hidden = false; if (!$('tk-name').value) $('tk-name').value = f.name.replace(/\.pdf$/i, '');
+    return showPage(1, true);
+  }).catch(function (err) { if (err && err.name === 'RenderingCancelledException') return; msg('pdf-msg', err && err.message === 'net' ? 'Pembaca PDF tidak bisa dimuat. Fitur ini butuh sambungan internet saat pertama dipakai; periksa sambungan lalu pilih berkasnya lagi.' : 'Berkas itu tidak bisa dibuka sebagai PDF. Pilih berkas PDF gambar kerja yang tidak dikunci kata sandi.'); }).then(function () { $('tk-status').textContent = ''; e.target.value = ''; });
+});
+function showPage(no, detect) {
+  TK.pts = []; if (TK.task) { try { TK.task.cancel(); } catch (x) {} }
+  return TK.pdf.getPage(no).then(function (page) {
+    TK.page = page; var v1 = page.getViewport({ scale: 1 }); TK.wpt = v1.width;
+    var css = 1000 * (num($('tk-zoom').value) || 1), dpr = Math.min(window.devicePixelRatio || 1, 2), sc = css / v1.width * dpr, px = v1.width * sc * v1.height * sc;
+    if (px > 12e6) sc *= Math.sqrt(12e6 / px);
+    var vp = page.getViewport({ scale: sc }), c = $('tk-pdf'), o = $('tk-ov'), hcss = css * v1.height / v1.width;
+    c.width = o.width = Math.round(vp.width); c.height = o.height = Math.round(vp.height);
+    [c, o, $('tk-wrap')].forEach(function (el) { el.style.width = css + 'px'; el.style.height = hcss + 'px'; });
+    TK.task = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+    var job = TK.task.promise;
+    if (detect) job = job.then(function () { return page.getTextContent(); }).then(function (tc) {
+      var txt = tc.items.map(function (i) { return i.str; }).join(' '), m = /(?:skala|scale)\s*[:=]?\s*1\s*[:：]\s*(\d+(?:[.,]\d+)?)/i.exec(txt) || /\b1\s*[:：]\s*(\d{2,4})\b/.exec(txt);
+      if (m) { $('tk-scale').value = num(m[1]); $('tk-scalenote').textContent = 'terbaca dari teks gambar; cek, karena detail bisa memakai skala lain'; }
+      else $('tk-scalenote').textContent = tc.items.length ? 'skala tidak terbaca dari teks; isi sendiri atau pakai mode kalibrasi' : 'gambar ini hasil pindai tanpa teks; pakai mode kalibrasi';
+    });
+    return job.then(function () { drawOv(); tkCalc(); });
+  }).catch(function (err) { if (!err || err.name !== 'RenderingCancelledException') throw err; });
+}
+$('tk-page').addEventListener('change', function () { showPage(+this.value, true); });
+$('tk-zoom').addEventListener('change', function () { var keep = TK.pts.slice(); showPage(+$('tk-page').value, false).then(function () { TK.pts = keep; drawOv(); tkCalc(); }); });
+function mPerPt() { return (num($('tk-scale').value) || 0) * 0.0254 / 72; }
+function tkMeasure() {
+  var p = TK.pts, mode = $('tk-mode').value, L = 0, A = 0, i;
+  for (i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  for (i = 0; i < p.length; i++) { var q = p[(i + 1) % p.length]; A += p[i][0] * q[1] - q[0] * p[i][1]; }
+  return { mode: mode, Lpt: L, Apt: Math.abs(A) / 2, n: p.length };
+}
+function drawOv() {
+  var o = $('tk-ov'), x = o.getContext('2d'), k = o.width / (TK.wpt || 1), p = TK.pts, mode = $('tk-mode').value;
+  x.clearRect(0, 0, o.width, o.height); if (!p.length) return;
+  var col = getComputedStyle(document.documentElement).getPropertyValue('--color-error').trim(), lw = Math.max(2, o.width / 500);
+  x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw; x.lineJoin = 'round';
+  if (mode !== 'hitung' && p.length > 1) { x.beginPath(); p.forEach(function (q, i) { if (i) x.lineTo(q[0] * k, q[1] * k); else x.moveTo(q[0] * k, q[1] * k); }); if (mode === 'luas' && p.length > 2) { x.closePath(); x.globalAlpha = 0.15; x.fill(); x.globalAlpha = 1; } x.stroke(); }
+  p.forEach(function (q) { x.beginPath(); x.arc(q[0] * k, q[1] * k, lw * 2.2, 0, 6.2832); x.fill(); });
+}
+$('tk-ov').addEventListener('click', function (e) {
+  if (!TK.wpt) return; var r = this.getBoundingClientRect(), k = TK.wpt / r.width;
+  if ($('tk-mode').value === 'kalibrasi' && TK.pts.length >= 2) TK.pts = [];
+  TK.pts.push([(e.clientX - r.left) * k, (e.clientY - r.top) * k]); drawOv(); tkCalc();
+});
+$('b-tk-back').addEventListener('click', function () { TK.pts.pop(); drawOv(); tkCalc(); });
+$('b-tk-reset').addEventListener('click', function () { TK.pts = []; drawOv(); tkCalc(); });
+function tkCalc() {
+  var m = tkMeasure(), s = mPerPt(), a = $('tk-a').value === '' ? null : num($('tk-a').value), b = $('tk-b').value === '' ? null : num($('tk-b').value), n = Math.max(1, num($('tk-n').value) || 1);
+  var cal = m.mode === 'kalibrasi'; $('tk-calcell').hidden = !cal; $('b-tk-cal').hidden = !cal; $('b-tk-add').disabled = cal;
+  $('tk-alab').textContent = m.mode === 'luas' ? 'Tebal atau tinggi (m)' : m.mode === 'hitung' ? 'Volume per buah (kosongkan untuk hitung buah)' : 'Lebar (m)';
+  $('tk-b').disabled = m.mode !== 'panjang'; $('tk-blab').textContent = m.mode === 'panjang' ? 'Tinggi atau tebal (m)' : 'Tidak dipakai di mode ini';
+  var raw = 0, ru = '', V = 0, u = '', eq = '', easy = '';
+  if (cal) {
+    raw = m.Lpt; ru = 'pt di kertas, antara dua titik';
+    eq = '<p class="eq">Skala = L_nyata ÷ (L_kertas × 0,0254 ÷ 72)</p><p class="note">L_kertas jarak dua titik di kertas dalam pt (1 pt = 1/72 inci = 0,3528 mm), L_nyata jarak sebenarnya dalam meter.</p><p class="easy"><b>Bahasa gampang.</b> Ketuk dua ujung satu garis yang panjang aslinya Anda tahu, misalnya jarak antar as kolom. Isi panjang aslinya. Dari situ alat tahu satu jengkal di kertas sama dengan berapa meter di lapangan.</p>';
+  } else if (m.mode === 'panjang') {
+    raw = m.Lpt * s; ru = 'm, dari ' + Math.max(0, m.n - 1) + ' ruas'; V = raw * (a == null ? 1 : a) * (b == null ? 1 : b) * n; u = a != null && b != null ? 'm³' : (a != null || b != null ? 'm²' : 'm');
+    eq = '<p class="eq">L = Σ ruas × skala × 0,0254 ÷ 72 = ' + fmt(m.Lpt, 1) + ' pt × ' + fmt(num($('tk-scale').value)) + ' × 0,0254 ÷ 72 = ' + fmt(raw, 3) + ' m</p><p class="eq">V = L' + (a != null ? ' × b' : '') + (b != null ? ' × h' : '') + ' × n = ' + fmt(raw, 3) + (a != null ? ' × ' + fmt(a, 3) : '') + (b != null ? ' × ' + fmt(b, 3) : '') + ' × ' + fmt(n, 0) + ' = ' + fmt(V, 3) + ' ' + u + '</p>';
+    easy = 'Garis yang Anda jiplak di kertas diukur, lalu dikali skala supaya jadi panjang asli: ' + fmt(raw, 2) + ' m. Dikali lebar dan tinggi, jadilah isi kotaknya. Kalau ada ' + fmt(n, 0) + ' yang sama persis, tinggal dikali ' + fmt(n, 0) + '.';
+  } else if (m.mode === 'luas') {
+    raw = m.Apt * s * s; ru = 'm², dari ' + m.n + ' titik sudut'; V = raw * (a == null ? 1 : a) * n; u = a != null ? 'm³' : 'm²';
+    eq = '<p class="eq">A = ½ |Σ (xᵢ yᵢ₊₁ − xᵢ₊₁ yᵢ)| × (skala × 0,0254 ÷ 72)² = ' + fmt(m.Apt, 1) + ' pt² × ' + fmt(s * s, 6) + ' = ' + fmt(raw, 3) + ' m²</p><p class="eq">V = A' + (a != null ? ' × t' : '') + ' × n = ' + fmt(raw, 3) + (a != null ? ' × ' + fmt(a, 3) : '') + ' × ' + fmt(n, 0) + ' = ' + fmt(V, 3) + ' ' + u + '</p>';
+    easy = 'Anda mengelilingi satu bidang dengan titik-titik, seperti memagari kebun. Luas kebunnya ' + fmt(raw, 2) + ' m². Dikali tebal, jadilah isi adonannya.';
+  } else {
+    raw = m.n; ru = 'buah'; V = raw * (a == null ? 1 : a) * n; u = a != null ? 'm³' : 'bh';
+    eq = '<p class="eq">V = jumlah titik' + (a != null ? ' × v' : '') + ' × n = ' + fmt(raw, 0) + (a != null ? ' × ' + fmt(a, 3) : '') + ' × ' + fmt(n, 0) + ' = ' + fmt(V, 3) + ' ' + u + '</p>';
+    easy = 'Tiap ketukan dihitung satu buah, seperti menghitung kelereng. Sudah ' + fmt(raw, 0) + ' buah.';
+  }
+  TK.V = cal ? 0 : V; TK.u = u;
+  $('tk-raw').textContent = fmt(raw, cal ? 1 : 3); $('tk-rawnote').textContent = m.n ? ru : 'ketuk gambar untuk mulai';
+  $('tk-vol').textContent = fmt(TK.V, 3); $('tk-volunit').textContent = u;
+  if (!cal) eq += '<p class="note">Skala penyebut skala gambar, b lebar, h tinggi atau tebal, t tebal, n jumlah tipikal. Faktor 0,0254 ÷ 72 mengubah pt di kertas menjadi meter di kertas. Berlaku bila PDF dicetak dari CAD pada ukuran kertas aslinya; bila ragu, kalibrasi dulu ke satu dimensi yang tertulis di gambar.</p><p class="easy"><b>Bahasa gampang.</b> ' + easy + '</p>';
+  $('tk-work').innerHTML = eq;
+}
+['tk-scale', 'tk-a', 'tk-b', 'tk-n'].forEach(function (id) { $(id).addEventListener('input', tkCalc); });
+$('tk-mode').addEventListener('change', function () { TK.pts = []; drawOv(); tkCalc(); });
+$('b-tk-cal').addEventListener('click', function () {
+  var m = tkMeasure(), real = num($('tk-cal').value);
+  if (m.n < 2 || !(m.Lpt > 0) || !(real > 0)) return toast('Ketuk dua titik lalu isi jarak sebenarnya.');
+  $('tk-scale').value = r3(real / (m.Lpt * 0.0254 / 72)); $('tk-scalenote').textContent = 'dari kalibrasi dua titik'; $('tk-mode').value = 'panjang'; TK.pts = []; drawOv(); tkCalc(); toast('Skala dipakai: 1 banding ' + fmt(num($('tk-scale').value)) + '.');
+});
+$('b-tk-add').addEventListener('click', function () {
+  if (!(TK.V > 0)) return toast('Belum ada ukuran. Ketuk titik di gambar dulu.');
+  var pct = Math.min(100, Math.max(0, num($('tk-pct').value)));
+  S.rows.push(newRow({ path: $('tk-path').value.trim(), name: $('tk-name').value.trim() || 'Dari gambar', unit: TK.u, q: r3(TK.V), done: r3(TK.V * pct / 100) }));
+  renderRows(); TK.pts = []; drawOv(); tkCalc(); toast('Masuk daftar: ' + fmt(S.rows[S.rows.length - 1].q) + ' ' + TK.u + '.');
+});
+
+/* ---------- photos and AI reading ---------- */
+function shrink(src, max, cb) { var im = new Image(); im.onload = function () { var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); var x = c.getContext('2d'); x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-ink'); x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.85)); }; im.onerror = function () { cb(null); }; im.src = src; }
+function renderPhotos() { $('foto-list').innerHTML = TK.photos.map(function (p, i) { return '<div class="thumb"><img src="' + p.data + '" alt="Foto eksisting ' + (i + 1) + ', ' + esc(p.name) + '"><button class="btn" data-foto="' + i + '">Buang</button></div>'; }).join(''); }
+$('f-foto').addEventListener('change', function (e) {
+  var files = Array.prototype.slice.call(e.target.files), bad = 0, left = files.length; if (!left) return;
+  files.forEach(function (f) { var rd = new FileReader(); rd.onload = function () { shrink(rd.result, 1568, function (d) { if (d) TK.photos.push({ name: f.name, data: d }); else bad++; if (--left === 0) { renderPhotos(); msg('pdf-msg', bad ? bad + ' berkas bukan foto yang bisa dibaca dan dilewati. Pakai JPG atau PNG.' : ''); e.target.value = ''; } }); }; rd.readAsDataURL(f); });
+});
+$('foto-list').addEventListener('click', function (e) { var i = e.target.dataset.foto; if (i == null) return; TK.photos.splice(+i, 1); renderPhotos(); });
+var AI_PROMPT = 'You are a quantity surveyor on a substation construction project. Image 1 (if a drawing is attached) is a shop drawing sheet; the remaining images are site photos of the existing condition.\n' +
+  'Task: (1) from the drawing, take off quantities using ONLY dimensions that are printed and legible on the sheet. Show the arithmetic. Never scale off the image and never guess a missing dimension: if a needed dimension is not legible, set "volume" to null and say which dimension is missing. (2) from the photos, estimate percent complete for each item, conservatively, and name the visible evidence. If the photos do not show an item, set "selesai_persen" to null.\n' +
+  'Reply with a JSON array only, no prose, each element: {"jalur": string (area or building), "pekerjaan": string, "satuan": "m3"|"m2"|"m"|"kg"|"bh", "volume": number|null, "selesai_persen": number|null, "dasar": string in Indonesian with the formula and the numbers read from the drawing and the photo evidence, "keyakinan": "tinggi"|"sedang"|"rendah"}.';
+$('b-ai').addEventListener('click', function () {
+  var key = $('ai-key').value.trim(), content = [];
+  if (!key) return msg('ai-msg', 'Isi kunci API Anthropic Anda dulu. Kunci dibuat di konsol Anthropic dan tidak disimpan oleh halaman ini.');
+  if (!TK.pdf && !TK.photos.length) return msg('ai-msg', 'Belum ada yang bisa dibaca. Pilih PDF gambar kerja, tambah foto, atau keduanya.');
+  var addImg = function (d) { content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d.split(',')[1] } }); };
+  var send = function () {
+    TK.photos.slice(0, 8).forEach(function (p) { addImg(p.data); });
+    content.push({ type: 'text', text: AI_PROMPT + (TK.pdf ? '' : '\nNo drawing is attached; all images are site photos, so every "volume" is null.') + ($('ai-note').value.trim() ? '\nInstructions from the engineer: ' + $('ai-note').value.trim() : '') });
+    msg('ai-msg', ''); $('ai-status').textContent = 'Membaca gambar dan foto…'; $('b-ai').disabled = true;
+    fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: $('ai-model').value.trim(), max_tokens: 4000, messages: [{ role: 'user', content: content }] }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (r) {
+        if (!r.ok) throw new Error('api:' + r.status + ' ' + ((r.j.error && r.j.error.message) || ''));
+        var txt = (r.j.content || []).map(function (c) { return c.text || ''; }).join(''), a = txt.indexOf('['), b = txt.lastIndexOf(']'); if (a < 0 || b < a) throw new Error('parse');
+        var arr = JSON.parse(txt.slice(a, b + 1)); if (!Array.isArray(arr)) throw new Error('parse');
+        TK.ai = arr; renderAi();
+      })
+      .catch(function (err) { var m = String(err && err.message || ''); msg('ai-msg', m.indexOf('api:') === 0 ? 'API menolak permintaan (' + m.slice(4).trim() + '). Periksa kunci API, nama model, dan saldo akun.' : m === 'parse' || err instanceof SyntaxError ? 'Jawaban AI tidak berbentuk daftar yang bisa dibaca. Coba lagi, atau perjelas petunjuknya.' : 'Tidak bisa menghubungi API. Periksa sambungan internet lalu coba lagi.'); })
+      .then(function () { $('ai-status').textContent = ''; $('b-ai').disabled = false; });
+  };
+  if (TK.pdf) shrink($('tk-pdf').toDataURL('image/png'), 2000, function (d) { if (d) addImg(d); send(); }); else send();
+});
+function renderAi() {
+  $('ai-full').hidden = !TK.ai.length; if (!TK.ai.length) msg('ai-msg', 'AI tidak menemukan pekerjaan yang bisa dihitung dari gambar dan foto itu.');
+  $('ai-rows').innerHTML = TK.ai.map(function (it, i) { var ok = typeof it.volume === 'number' && it.volume > 0; return '<tr><td><input type="checkbox" data-ai="' + i + '" aria-label="Pakai baris ' + (i + 1) + '"' + (ok ? ' checked' : ' disabled') + '></td><td>' + esc(it.jalur) + '</td><td class="strong">' + esc(it.pekerjaan) + '</td><td class="out">' + (ok ? fmt(it.volume, 3) : 'tidak terbaca') + '</td><td>' + esc(it.satuan) + '</td><td class="out">' + (typeof it.selesai_persen === 'number' ? fmt(it.selesai_persen, 0) : 'tidak terlihat') + '</td><td>' + esc(it.dasar) + '</td><td>' + esc(it.keyakinan) + '</td></tr>'; }).join('');
+}
+$('b-ai-add').addEventListener('click', function () {
+  var n = 0; $('ai-rows').querySelectorAll('input:checked').forEach(function (c) { var it = TK.ai[+c.dataset.ai]; if (!it) return; var pct = typeof it.selesai_persen === 'number' ? Math.min(100, Math.max(0, it.selesai_persen)) : 0; S.rows.push(newRow({ path: String(it.jalur || ''), name: String(it.pekerjaan || 'Dari AI'), unit: String(it.satuan || '').replace('m3', 'm³').replace('m2', 'm²'), q: r3(it.volume), done: r3(it.volume * pct / 100) })); n++; });
+  if (!n) return toast('Tidak ada baris yang dicentang.'); renderRows(); toast(n + ' baris masuk daftar. Periksa angkanya terhadap gambar.'); go('produktivitas', true);
+});
+tkCalc();
+
+/* ---------- constructability list ---------- */
+var RISK = [
+  ['Akses alat angkut berat ke lokasi trafo lewat perkerasan dan jembatan yang umur betonnya belum tentu cukup.', 'Sipil, pengangkut alat berat, pemasang trafo', 'Biaya dan jadwal: perkerasan retak atau angkutan ditolak masuk, kedatangan trafo mundur.', 'Berapa beban gandar dan radius putar trailer, dan kuat tekan beton berapa yang disyaratkan saat dilintasi? Kepada: pengangkut trafo dan perencana struktur.'],
+  ['Landasan crane untuk pengangkatan trafo berada dekat galian atau urugan baru.', 'Sipil, operator crane, K3', 'Keselamatan: penurunan landasan saat mengangkat beban berat.', 'Berapa tekanan outrigger rencana dan daya dukung izin tanah di titik itu, serta jarak aman dari tepi galian? Kepada: penyedia crane dan ahli geoteknik.'],
+  ['Peralatan GIS dan panel tiba sebelum ruangannya kedap, bersih, dan lantainya selesai.', 'Sipil dan arsitektur, pemasang panel dinding, pemasang peralatan listrik', 'Mutu dan jadwal: peralatan disimpan di luar ruang, risiko debu dan lembap, pemasangan tertunda.', 'Syarat kesiapan ruang apa yang harus terpenuhi sebelum peralatan boleh masuk, dan siapa yang menandatangani serah terima ruang? Kepada: pemasok peralatan dan konsultan pengawas.'],
+  ['Urutan dinding bata ringan, panel dinding, lalu HVAC bergantung pada tiga pihak berbeda di ruang yang sama.', 'Sipil, subkontraktor baja dan panel, vendor HVAC', 'Jadwal: satu pihak menunggu pihak sebelumnya, waktu tunggu tidak terlihat di jadwal.', 'Tanggal serah terima area antar pihak sudah disepakati tertulis per ruang atau belum? Kepada: tiap subkontraktor dan vendor, lewat rapat koordinasi.'],
+  ['Trench kabel luar dan ductbank memotong jalur jalan yang masih dipakai lalu lintas proyek.', 'Sipil, semua pihak yang memakai jalan, pemasang kabel', 'Jadwal dan keselamatan: akses terputus saat ada pengiriman, atau galian dibuka dua kali.', 'Pada tanggal berapa tiap persilangan boleh ditutup, dan jalur pengganti mana yang dipakai selama itu? Kepada: manajer lapangan dan koordinator logistik.'],
+  ['Pengecoran dinding tinggi dalam satu tahap pernah menghasilkan segregasi dan bekisting menggembung.', 'Tim beton dan bekisting, QC', 'Mutu dan biaya: perbaikan permukaan, atau bongkar bila melewati toleransi.', 'Berapa tinggi tuang per lapis, kecepatan naik beton, dan tekanan bekisting rencana untuk tahap berikutnya? Kepada: perencana pekerjaan sementara dan pemasok bekisting.'],
+  ['Kapasitas kirim beton siap pakai per pengecoran lebih kecil daripada volume satu segmen perkerasan.', 'Tim beton, pemasok beton', 'Mutu: sambungan dingin yang tidak direncanakan di tengah segmen.', 'Berapa volume maksimum yang bisa dikirim tanpa jeda, dan di mana sambungan pelaksanaan diletakkan bila volumenya kurang? Kepada: pemasok beton dan perencana struktur.'],
+  ['Galian bak penampung minyak bersebelahan dengan area kerja pihak lain dan pondasi yang sudah jadi.', 'Sipil, pemasang baja, pemasang listrik', 'Keselamatan dan mutu: lereng galian mengganggu pondasi atau jalur manlift.', 'Berapa jarak galian ke pondasi terdekat, perlu perkuatan atau tidak, dan kapan area itu bebas dari pihak lain? Kepada: perencana struktur dan koordinator area.'],
+  ['Muka air tanah di kedalaman galian belum dikonfirmasi untuk musim pelaksanaan.', 'Sipil, tim galian', 'Jadwal dan biaya: pengeringan tidak dianggarkan, dasar galian rusak.', 'Elevasi muka air tanah terukur berapa pada bulan pelaksanaan, dan metode pengeringan apa yang disetujui? Kepada: ahli geoteknik dan konsultan pengawas.'],
+  ['Lebih dari satu revisi gambar rute kabel beredar di lapangan.', 'Pemasang kabel bawah tanah, sipil', 'Biaya: pekerjaan dibongkar karena mengikuti gambar yang salah.', 'Nomor dan revisi gambar mana yang berlaku untuk pelaksanaan, dan siapa yang menarik revisi lama? Kepada: perancang dan konsultan pengawas, secara tertulis.']
+];
+var RISK3 = ['Detail sambungan panel dinding ke rangka baja dan bukaan untuk penetrasi HVAC, kabel, dan pipa, dicek ke gambar kerja ketiga pihak sekaligus.', 'Posisi angkur, sparing, dan blockout di trench dan pondasi peralatan terhadap gambar pabrikan peralatan yang akan dipasang.', 'Urutan dan sambungan pelaksanaan pengecoran perkerasan terhadap rute dan jadwal angkutan berat.'];
+function renderRisk() {
+  $('risk').innerHTML = RISK.map(function (r, i) { return '<tr><td><input type="checkbox" aria-label="Butir ' + (i + 1) + ' sudah dijawab" data-risk="' + i + '"' + (S.risk[i] ? ' checked' : '') + '></td><td><span class="num">' + String(i + 1).padStart(2, '0') + '</span> ' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('');
+  $('risk3').innerHTML = RISK3.map(function (t, i) { return '<p><span class="num">' + (i + 1) + '</span> ' + t + '</p>'; }).join('');
+}
+$('risk').addEventListener('change', function (e) { var i = e.target.dataset.risk; if (i == null) return; S.risk[i] = e.target.checked; save(); });
+
+/* ---------- IFC script ---------- */
+var IFC = [
+'#!/usr/bin/env python3',
+'"""ifc_volume.py - ambil kuantitas dari model IFC, jumlahkan per lantai dan jenis elemen.',
+'',
+'Pakai:  python ifc_volume.py model.ifc --out volume.csv',
+'        python ifc_volume.py model.ifc --dry-run',
+'Butuh:  Python 3.9+,  pip install ifcopenshell',
+'Keluaran CSV: jalur, pekerjaan, satuan, volume, jumlah_elemen  (bisa diimpor ke LajuKerja)',
+'"""',
+'import argparse',
+'import csv',
+'import sys',
+'from collections import defaultdict',
+'',
+'import ifcopenshell',
+'import ifcopenshell.util.element as el_util',
+'',
+'# Kelas IFC yang diambil -> (nama pekerjaan, daftar nama kuantitas yang dicoba berurutan, satuan).',
+'# Ubah tabel ini untuk mengganti filter elemen. Nama kuantitas mengikuti set kuantitas baku',
+'# (Qto_*BaseQuantities). Model yang diekspor tanpa "base quantities" tidak akan punya nilainya.',
+'TARGETS = {',
+'    "IfcFooting": ("Pondasi beton", ["NetVolume", "GrossVolume"], "m3"),',
+'    "IfcColumn":  ("Kolom",         ["NetVolume", "GrossVolume"], "m3"),',
+'    "IfcBeam":    ("Balok",         ["NetVolume", "GrossVolume"], "m3"),',
+'    "IfcSlab":    ("Pelat",         ["NetVolume", "GrossVolume"], "m3"),',
+'    "IfcWall":    ("Dinding",       ["NetSideArea", "GrossSideArea"], "m2"),',
+'    "IfcCovering": ("Penutup dan panel", ["NetArea", "GrossArea"], "m2"),',
+'}',
+'',
+'',
+'def first_quantity(element, names):',
+'    """Cari nilai kuantitas pertama yang ada. Kembalikan None bila tidak ada.',
+'',
+'    Konsep IFC: kuantitas tidak disimpan di elemen, melainkan di IfcElementQuantity yang',
+'    ditautkan lewat IfcRelDefinesByProperties. get_psets(..., qtos_only=True) merangkumnya',
+'    jadi dict {nama_set: {nama_kuantitas: nilai}}.',
+'    """',
+'    qtos = el_util.get_psets(element, qtos_only=True)',
+'    for name in names:',
+'        for qset in qtos.values():',
+'            value = qset.get(name)',
+'            if isinstance(value, (int, float)) and value > 0:',
+'                return float(value)',
+'    return None',
+'',
+'',
+'def extract(model, targets=TARGETS):',
+'    """Satu-satunya tempat logika ekstraksi. Kembalikan (baris, dilewati, duplikat)."""',
+'    rows, skipped, seen, dupes = [], [], {}, []',
+'    for ifc_class, (label, qty_names, unit) in targets.items():',
+'        # by_type ikut mengambil subkelas, misalnya IfcWall mencakup IfcWallStandardCase (IFC2x3).',
+'        for element in model.by_type(ifc_class):',
+'            # Konsep IFC: lantai adalah IfcBuildingStorey; elemen "berada" di sana lewat',
+'            # IfcRelContainedInSpatialStructure. Elemen tanpa lantai tetap dihitung.',
+'            container = el_util.get_container(element)',
+'            storey = container.Name if container is not None and container.Name else "Tanpa lantai"',
+'            value = first_quantity(element, qty_names)',
+'            if value is None:',
+'                skipped.append((element.GlobalId, element.is_a(), element.Name or "", "tidak ada " + "/".join(qty_names)))',
+'                continue',
+'            key = (storey, element.is_a(), element.Name or "", round(value, 4))',
+'            if key in seen:',
+'                dupes.append((element.GlobalId, seen[key], element.is_a(), element.Name or "", storey))',
+'            else:',
+'                seen[key] = element.GlobalId',
+'            rows.append({"jalur": storey, "pekerjaan": label, "satuan": unit, "volume": value})',
+'    return rows, skipped, dupes',
+'',
+'',
+'def group(rows):',
+'    totals = defaultdict(lambda: [0.0, 0])',
+'    for r in rows:',
+'        t = totals[(r["jalur"], r["pekerjaan"], r["satuan"])]',
+'        t[0] += r["volume"]',
+'        t[1] += 1',
+'    return [',
+'        {"jalur": k[0], "pekerjaan": k[1], "satuan": k[2], "volume": round(v[0], 3), "jumlah_elemen": v[1]}',
+'        for k, v in sorted(totals.items())',
+'    ]',
+'',
+'',
+'def main():',
+'    ap = argparse.ArgumentParser(description="Kuantitas IFC per lantai dan jenis elemen.")',
+'    ap.add_argument("ifc")',
+'    ap.add_argument("--out", default="volume.csv")',
+'    ap.add_argument("--dry-run", action="store_true", help="tampilkan hasil tanpa menulis berkas")',
+'    args = ap.parse_args()',
+'',
+'    try:',
+'        model = ifcopenshell.open(args.ifc)',
+'    except Exception as exc:  # berkas rusak atau bukan IFC',
+'        sys.exit("Tidak bisa membuka %s: %s" % (args.ifc, exc))',
+'',
+'    projects = model.by_type("IfcProject")',
+'    print("Skema  :", model.schema)',
+'    print("Proyek :", projects[0].Name if projects and projects[0].Name else "(tanpa nama)")',
+'',
+'    rows, skipped, dupes = extract(model)',
+'    grouped = group(rows)',
+'',
+'    # Kelas elemen yang ada di model tetapi tidak ada di TARGETS: dilaporkan, tidak diam-diam hilang.',
+'    known = set(TARGETS)',
+'    other = defaultdict(int)',
+'    for element in model.by_type("IfcElement"):',
+'        if not any(element.is_a(k) for k in known):',
+'            other[element.is_a()] += 1',
+'',
+'    for g in grouped:',
+'        print("  %-20s %-20s %10.3f %-3s (%d elemen)" % (g["jalur"], g["pekerjaan"], g["volume"], g["satuan"], g["jumlah_elemen"]))',
+'',
+'    if not args.dry_run:',
+'        with open(args.out, "w", newline="", encoding="utf-8") as fh:',
+'            writer = csv.DictWriter(fh, fieldnames=["jalur", "pekerjaan", "satuan", "volume", "jumlah_elemen"])',
+'            writer.writeheader()',
+'            writer.writerows(grouped)',
+'        print("Ditulis:", args.out)',
+'',
+'    print("Ringkasan: %d elemen terbaca, %d dilewati, %d dugaan duplikat." % (len(rows), len(skipped), len(dupes)))',
+'    for gid, cls, name, why in skipped[:20]:',
+'        print("  dilewati  %s %s %r: %s" % (gid, cls, name, why))',
+'    if len(skipped) > 20:',
+'        print("  ... dan %d lainnya" % (len(skipped) - 20))',
+'    for gid, first, cls, name, storey in dupes[:20]:',
+'        print("  duplikat? %s sama dengan %s (%s %r, %s)" % (gid, first, cls, name, storey))',
+'    if other:',
+'        print("Kelas yang tidak diambil:", ", ".join("%s x%d" % kv for kv in sorted(other.items())))',
+'',
+'',
+'if __name__ == "__main__":',
+'    main()',
+''].join('\n');
+$('ifc-code').textContent = IFC;
+$('b-copy-ifc').addEventListener('click', function () { copy(IFC, 'Skrip disalin.'); });
+
+/* ---------- narrative ---------- */
+var NF = [['n-status', 'status'], ['n-move', 'move'], ['n-cause', 'cause'], ['n-act', 'act'], ['n-rec', 'rec'], ['n-d1', 'd1'], ['n-d2', 'd2'], ['n-ask', 'ask']];
+var CF = [['c-co', 'co'], ['c-name', 'name'], ['c-client', 'client'], ['c-val', 'val'], ['c-scope', 'scope'], ['c-chal', 'chal'], ['c-app', 'app'], ['c-out', 'out'], ['c-rel', 'rel'], ['c-perm', 'perm']];
+function words(t) { return (t.trim().match(/\S+/g) || []).length; }
+function sent(t) { t = (t || '').trim(); if (!t) return ''; return /[.!?]$/.test(t) ? t : t + '.'; }
+var GAP = '[Not provided. Fill this in before issue.]';
+function renderNarr() {
+  var n = S.nar, flags = [], d1 = num(n.d1), d2 = num(n.d2);
+  var p1 = sent(n.status) || GAP, split;
+  if (n.d1 === '' || n.d1 == null) { split = ''; flags.push('Pisahkan keterlambatan yang bisa dipulihkan dari yang menggeser tanggal selesai. Dua kolom angka itu masih kosong.'); }
+  else if (d2 > 0) split = ' Of the current delay, ' + d1 + ' working day' + (d1 === 1 ? '' : 's') + ' can be recovered within the remaining programme and ' + d2 + ' working day' + (d2 === 1 ? '' : 's') + ' cannot, so the completion date is at risk and moves by that amount unless the measures below change it.';
+  else split = ' The current delay of ' + d1 + ' working day' + (d1 === 1 ? '' : 's') + ' is recoverable within the remaining programme, and the completion date is unchanged.';
+  var text = p1 + split + '\n\nMovement this period. ' + (sent(n.move) || GAP) + '\n\nCause. ' + (sent(n.cause) || GAP) + '\n\nAction taken and in hand. ' + (sent(n.act) || GAP) + (n.rec && n.rec.trim() ? ' ' + sent(n.rec) : '') + '\n\nRequired from the Employer. ' + (sent(n.ask) || GAP);
+  $('n-out').textContent = text;
+  var w = words(text); $('n-count').textContent = w + ' kata';
+  if (w > 500) flags.push('Narasi melewati 500 kata. Pangkas bagian sebab dan tindakan.');
+  if (!n.status || !n.status.trim()) flags.push('Kalimat posisi masih kosong. Kalau tanggal selesai terancam, katakan di kalimat pertama.');
+  if (n.ask && n.ask.trim() && !/\d/.test(n.ask)) flags.push('Permintaan ke pemilik belum memuat tanggal.');
+  if (n.cause && /\b(fault|blame|failed to|negligen|salah|lalai)/i.test(n.cause)) flags.push('Bagian sebab memuat kata yang terbaca menyalahkan. Tulis faktanya saja: apa yang terjadi, kapan, dan catatan mana yang menunjukkannya.');
+  if (n.cause && n.cause.trim()) flags.push('Cek tiap sebab ke catatan harian, risalah rapat, atau surat. Sebab tanpa catatan pendukung tidak boleh terbit.');
+  if (/\b(float|critical path|lag|constraint|slippage)\b/i.test(text)) flags.push('Ada istilah penjadwalan. Jelaskan artinya di kalimat yang sama, atau ganti dengan kata biasa.');
+  $('n-flags').innerHTML = flags.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
+}
+$('b-fill-n').addEventListener('click', function () {
+  var c = ctx(), pl = plan(null, 1);
+  if (!S.rows.length || c.avail == null || !isFinite(pl.max)) return toast('Lengkapi daftar pekerjaan dan tanggal target dulu.');
+  var d = pl.max - c.avail, fin = showDen(nthWorkDay(c.a, pl.max, c.dpw)), tgt = showDen(c.b);
+  S.nar.status = d > 0 ? 'At current production rates the remaining works finish on ' + fin + ', ' + d + ' working day' + (d === 1 ? '' : 's') + ' after the target date of ' + tgt + '.' : 'At current production rates the remaining works finish on ' + fin + ', on or ahead of the target date of ' + tgt + '.';
+  $('n-status').value = S.nar.status; save(); renderNarr(); toast('Kalimat posisi diisi dari hitungan. Periksa terhadap baseline kontrak.');
+});
+$('b-copy-n').addEventListener('click', function () { copy($('n-out').textContent, 'Narasi disalin.'); });
+
+/* ---------- case study ---------- */
+function renderCase() {
+  var c = S.cs, flags = [], g = function (k) { return (c[k] || '').trim(); };
+  var who = g('co') ? 'a ' + g('co') + ' contractor' : 'the contractor';
+  var t = (g('name') || '[Project descriptor not provided]') + '\n\n' +
+    'The project in brief. ' + (g('name') ? sent(g('name').charAt(0).toUpperCase() + g('name').slice(1)) : GAP) + ' ' + (g('client') ? 'Client: ' + sent(g('client')) : '') + ' ' + (g('val') ? 'Value band and duration: ' + sent(g('val')) : '') +
+    '\n\nThe challenge. ' + (sent(g('chal')) || GAP) +
+    '\n\nWhat we did. ' + (g('scope') ? 'Scope delivered by ' + who + ': ' + sent(g('scope')) + ' ' : '') + (sent(g('app')) || GAP) +
+    '\n\nThe outcome. ' + (sent(g('out')) || GAP) +
+    '\n\nWho this is relevant for. ' + (sent(g('rel')) || GAP);
+  t = t.replace(/ {2,}/g, ' ');
+  $('c-outtext').textContent = t;
+  var w = words(t); $('c-count').textContent = w + ' kata';
+  if (c.perm !== 'yes') flags.push('Belum ada izin tertulis klien. Jangan cantumkan nama klien, nama proyek, atau foto; pakai deskriptor saja.');
+  var all = [g('name'), g('client'), g('chal'), g('app'), g('out'), g('scope')].join(' ');
+  var sup = all.match(/\b(best|leading|world[- ]class|unique|first[- ]ever|unmatched|innovative|cutting[- ]edge|terbaik|terdepan|unggul|pertama|inovatif)\b/gi);
+  if (sup) flags.push('Kata yang terbaca sebagai klaim tanpa bukti: ' + Array.from(new Set(sup.map(function (s) { return s.toLowerCase(); }))).join(', ') + '. Ganti dengan fakta atau hapus.');
+  if (g('out') && !/\d/.test(g('out'))) flags.push('Bagian hasil tidak memuat angka. Klaim hasil tanpa angka dan sumbernya terbaca sebagai pemasaran.');
+  if (g('out') && /\d/.test(g('out'))) flags.push('Setiap angka di bagian hasil perlu sumber yang bisa ditunjukkan: berita acara, laporan bulanan, atau surat.');
+  if (g('val')) flags.push('Nilai dan durasi sering dibatasi klausul kerahasiaan. Cek kontrak sebelum mencantumkannya.');
+  if (w < 400) flags.push('Draf baru ' + w + ' kata. Target 400 sampai 600 kata; tambahkan fakta di tantangan, tindakan, dan hasil, bukan kata sifat.');
+  if (w > 600) flags.push('Draf melewati 600 kata.');
+  $('c-flags').innerHTML = flags.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('');
+}
+$('b-copy-c').addEventListener('click', function () { copy($('c-outtext').textContent, 'Draf disalin.'); });
+
+/* ---------- bind setup and forms ---------- */
+var SETUP = [['s-start', 'start'], ['s-target', 'target'], ['s-dpw', 'dpw'], ['s-hpd', 'hpd'], ['s-var', 'vari'], ['s-ot', 'ot'], ['s-ote', 'ote']];
+function bindInputs() { SETUP.forEach(function (p) { $(p[0]).value = S[p[1]]; }); $('m-q').value = S.meas.q; $('m-n').value = S.meas.n; $('m-t').value = S.meas.t; $('m-w').value = S.meas.w; }
+function renderForms() { NF.forEach(function (p) { $(p[0]).value = S.nar[p[1]] == null ? '' : S.nar[p[1]]; }); CF.forEach(function (p) { $(p[0]).value = S.cs[p[1]] == null ? (p[1] === 'perm' ? 'no' : '') : S.cs[p[1]]; }); }
+SETUP.forEach(function (p) { $(p[0]).addEventListener('input', function (e) { S[p[1]] = e.target.value; recalc(); }); });
+NF.forEach(function (p) { $(p[0]).addEventListener('input', function (e) { S.nar[p[1]] = e.target.value; save(); renderNarr(); }); });
+CF.forEach(function (p) { $(p[0]).addEventListener('input', function (e) { S.cs[p[1]] = e.target.value; save(); renderCase(); }); });
+
+load(); bindInputs(); renderForms(); renderRisk(); renderRows();
+go(location.hash.slice(1) || TABS[0], false);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { go(location.hash.slice(1) || TABS[0], false); });
+})();
+</script>
+<noscript><p class="container">Alat ini butuh JavaScript untuk menghitung. Aktifkan JavaScript di peramban Anda.</p></noscript>
+</body>
+</html>
